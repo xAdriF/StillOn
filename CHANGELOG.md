@@ -24,6 +24,9 @@ First public release.
 - English and Spanish localization.
 - Onboarding, settings, diagnostics, and headless setup commands.
 - Universal build for Apple silicon and Intel.
+- Windows 10/11 app with a system-tray popover, a privileged helper service for
+  the lid-close power action, battery/adapter safety limits, and the same 13
+  agent integrations. See [windows/README.md](windows/README.md).
 
 ### Security
 

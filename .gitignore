@@ -13,3 +13,7 @@ dist/
 *.ipa
 *.dmg
 *.zip
+bin/
+obj/
+.vs/
+windows/dist/

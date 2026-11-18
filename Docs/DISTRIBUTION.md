@@ -84,6 +84,21 @@ Notes:
   After notarization, first launch asks the user to approve the background item
   in **System Settings ▸ General ▸ Login Items & Extensions**.
 
+## Windows artifacts
+
+The Windows app is built with .NET 8 and Avalonia. See
+[windows/README.md](../windows/README.md) for the full build and packaging steps.
+The release workflow runs `windows/build.ps1` on a Windows runner, which
+produces:
+
+- `StillOn-1.0.0-win-x64.zip` — portable, self-contained.
+- `StillOn-1.0.0-x64-setup.exe` — Inno Setup installer.
+
+The installer requires administrator rights; the app itself asks for approval
+again only when the user installs closed-lid support. To sign the binaries, add
+`signtool` with an Authenticode certificate to the Windows release job. Without
+it, SmartScreen shows a warning.
+
 ## Packaging a DMG
 
 ```bash
@@ -103,11 +118,13 @@ xcrun stapler staple dist/StillOn-1.0.0.dmg
 
 ## GitHub Releases
 
-The repository ships two workflows:
+The repository ships three workflows:
 
-- `.github/workflows/ci.yml` builds and tests every push and pull request.
-- `.github/workflows/release.yml` builds and publishes ZIP, DMG, and
-  `SHA256SUMS.txt` when a `v*` tag is pushed.
+- `.github/workflows/ci.yml` builds and tests the macOS app.
+- `.github/workflows/windows-ci.yml` builds, tests, and packages the Windows app.
+- `.github/workflows/release.yml` builds both platforms and publishes the DMG,
+  Windows installer, portable ZIPs, and `SHA256SUMS.txt` when a `v*` tag is
+  pushed.
 
 Publishing a release:
 
@@ -147,4 +164,6 @@ the user is removing the tool that owns that setting.
 - [ ] Uninstall leaves `pmset -g` without `SleepDisabled` and no launchd job.
 - [ ] `Tools/package.sh` produces both files.
 - [ ] Notarization ticket stapled; `spctl --assess` succeeds.
-- [ ] GitHub release contains ZIP, DMG, and checksums.
+- [ ] GitHub release contains the macOS ZIP/DMG, the Windows installer/ZIP, and
+      checksums.
+- [ ] Windows installer is signed with Authenticode when a certificate is available.

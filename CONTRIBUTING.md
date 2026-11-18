@@ -36,6 +36,13 @@ xcodebuild -scheme StillOn -destination 'platform=macOS' \
   -only-testing:StillOnTests/SafetyPolicyTests test
 ```
 
+Windows:
+
+```powershell
+dotnet test windows/StillOn.Windows.sln -c Release
+powershell -ExecutionPolicy Bypass -File windows/build.ps1 -Runtime win-x64
+```
+
 ## Project rules
 
 These are not style preferences; they protect users.

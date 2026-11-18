@@ -1,0 +1,230 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:StillOn.ViewModels"
+        x:Class="StillOn.Views.MainWindow"
+        x:DataType="vm:AppState"
+        Width="380"
+        Height="420"
+        CanResize="False"
+        ShowInTaskbar="False"
+        SystemDecorations="None"
+        Topmost="True"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent"
+        WindowStartupLocation="Manual"
+        Title="StillOn">
+  <Border Background="{DynamicResource WindowBackgroundBrush}"
+          BorderBrush="{DynamicResource CardBorderBrush}"
+          BorderThickness="1"
+          CornerRadius="16"
+          ClipToBounds="True">
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
+
+      <!-- Header -->
+      <Grid Grid.Row="0" Margin="16,15,16,13" ColumnDefinitions="Auto,*,Auto">
+        <Image Source="avares://StillOn/Assets/AppMark.png" Width="38" Height="38"
+               VerticalAlignment="Center" />
+        <StackPanel Grid.Column="1" Margin="10,0,8,0" VerticalAlignment="Center" Spacing="1">
+          <TextBlock Text="StillOn" FontSize="18" FontWeight="SemiBold" />
+          <TextBlock Text="{DynamicResource AppSubtitle}" Classes="caption" />
+        </StackPanel>
+        <Border Grid.Column="2" Classes="pill" Classes.on="{Binding IsProtecting}"
+                VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <TextBlock Text="●" FontSize="8" VerticalAlignment="Center"
+                       Foreground="{DynamicResource AccentBrush}"
+                       IsVisible="{Binding IsProtecting}" />
+            <TextBlock Text="●" FontSize="8" VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextTertiaryBrush}"
+                       IsVisible="{Binding !IsProtecting}" />
+            <TextBlock Text="{Binding StatusText}" FontSize="10.5" FontWeight="Medium" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- Power card -->
+      <Border Grid.Row="1" Classes="card" Margin="16,0,16,14">
+        <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="11">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="3">
+              <TextBlock Text="{DynamicResource KeepAwake}" FontSize="15" FontWeight="SemiBold" />
+              <TextBlock Text="{DynamicResource KeepAwakeSubtitle}" Classes="body" MaxWidth="270"
+                         HorizontalAlignment="Left" />
+            </StackPanel>
+            <Button Grid.Column="1" Classes="switch" Classes.on="{Binding IsProtecting}"
+                    Command="{Binding ToggleProtectionCommand}" VerticalAlignment="Top"
+                    Margin="8,2,0,0">
+              <Grid>
+                <Border Name="Track" />
+                <Ellipse Name="Knob" />
+              </Grid>
+            </Button>
+          </Grid>
+
+          <Border Grid.Row="1" Height="1" Background="{DynamicResource DividerBrush}" />
+
+          <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto">
+            <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+              <TextBlock Text="●" FontSize="7" VerticalAlignment="Center"
+                         Foreground="{DynamicResource AccentBrush}"
+                         IsVisible="{Binding HelperInstalled}" />
+              <TextBlock Text="●" FontSize="7" VerticalAlignment="Center"
+                         Foreground="{DynamicResource TextTertiaryBrush}"
+                         IsVisible="{Binding !HelperInstalled}" />
+              <TextBlock Text="{DynamicResource LidReady}" FontSize="10.5"
+                         Foreground="{DynamicResource TextSecondaryBrush}"
+                         IsVisible="{Binding HelperInstalled}" />
+              <TextBlock Text="{DynamicResource LidUnavailable}" FontSize="10.5"
+                         Foreground="{DynamicResource TextSecondaryBrush}"
+                         IsVisible="{Binding !HelperInstalled}" />
+              <TextBlock Text="·" Margin="3,0" Foreground="{DynamicResource TextTertiaryBrush}" />
+              <TextBlock Text="●" FontSize="7" VerticalAlignment="Center"
+                         Foreground="{DynamicResource AccentBrush}"
+                         IsVisible="{Binding IsProtecting}" />
+              <TextBlock Text="●" FontSize="7" VerticalAlignment="Center"
+                         Foreground="{DynamicResource TextTertiaryBrush}"
+                         IsVisible="{Binding !IsProtecting}" />
+              <TextBlock Text="{DynamicResource IdleBlocked}" FontSize="10.5"
+                         Foreground="{DynamicResource TextSecondaryBrush}"
+                         IsVisible="{Binding IsProtecting}" />
+              <TextBlock Text="{DynamicResource IdleNormal}" FontSize="10.5"
+                         Foreground="{DynamicResource TextSecondaryBrush}"
+                         IsVisible="{Binding !IsProtecting}" />
+            </StackPanel>
+
+            <Button x:Name="TimerButton" Grid.Column="2" Classes="link" Padding="6,2" VerticalAlignment="Center">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBlock Text="⏱" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                <TextBlock Text="{Binding TimerShortText}" FontSize="10.5"
+                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                <TextBlock Text="▾" FontSize="8" VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextTertiaryBrush}" />
+              </StackPanel>
+              <Button.Flyout>
+                <MenuFlyout Placement="TopEdgeAlignedRight">
+                  <MenuItem Header="15 min" Command="{Binding StartTimerCommand}" CommandParameter="15" />
+                  <MenuItem Header="30 min" Command="{Binding StartTimerCommand}" CommandParameter="30" />
+                  <MenuItem Header="45 min" Command="{Binding StartTimerCommand}" CommandParameter="45" />
+                  <MenuItem Header="1 h" Command="{Binding StartTimerCommand}" CommandParameter="60" />
+                  <MenuItem Header="2 h" Command="{Binding StartTimerCommand}" CommandParameter="120" />
+                  <MenuItem Header="4 h" Command="{Binding StartTimerCommand}" CommandParameter="240" />
+                  <MenuItem Header="8 h" Command="{Binding StartTimerCommand}" CommandParameter="480" />
+                  <MenuItem Header="24 h" Command="{Binding StartTimerCommand}" CommandParameter="1440" />
+                  <Separator />
+                  <MenuItem Header="{DynamicResource NoLimit}" Command="{Binding ClearTimerCommand}" />
+                </MenuFlyout>
+              </Button.Flyout>
+            </Button>
+          </Grid>
+        </Grid>
+      </Border>
+
+      <!-- Agents -->
+      <Grid Grid.Row="2" Margin="16,0,16,10" RowDefinitions="Auto,Auto">
+        <Grid ColumnDefinitions="*,Auto" Margin="2,0,2,7">
+          <TextBlock Text="{DynamicResource AiAgent}" Classes="section" />
+          <TextBlock Grid.Column="1" Text="{Binding AgentHeaderText}" FontSize="10"
+                     Foreground="{DynamicResource TextTertiaryBrush}" />
+        </Grid>
+
+        <ItemsControl Grid.Row="1" ItemsSource="{Binding RunningAgents}"
+                      IsVisible="{Binding HasRunningAgents}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:AgentRowViewModel">
+              <Border Classes="soft" Padding="10" Margin="0,0,0,6">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <Border Width="36" Height="36" CornerRadius="10"
+                          Background="{Binding Accent}" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Initials}" FontSize="11" FontWeight="SemiBold"
+                               Foreground="White" HorizontalAlignment="Center"
+                               VerticalAlignment="Center" />
+                  </Border>
+                  <StackPanel Grid.Column="1" Margin="10,0,6,0" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="{Binding Name}" Classes="row" />
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                      <TextBlock Text="{Binding StateText}" FontSize="11"
+                                 Foreground="{DynamicResource AccentBrush}" FontWeight="Medium" />
+                      <TextBlock Text="·" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" />
+                      <TextBlock Text="{Binding DetailText}" FontSize="11"
+                                 Foreground="{DynamicResource TextTertiaryBrush}" />
+                    </StackPanel>
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="3"
+                              HorizontalAlignment="Right">
+                    <TextBlock Text="{Binding DurationText}" Classes="mono" HorizontalAlignment="Right" />
+                    <Border Classes="pill on" Padding="6,2" HorizontalAlignment="Right"
+                            IsVisible="{Binding IsRunning}">
+                      <TextBlock Text="{Binding BadgeText}" FontSize="9.5"
+                                 Foreground="{DynamicResource AccentBrush}" />
+                    </Border>
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Border Grid.Row="1" Classes="soft" Padding="10" Margin="0,0,0,6"
+                IsVisible="{Binding !HasRunningAgents}">
+          <Grid ColumnDefinitions="Auto,*">
+            <Border Width="36" Height="36" CornerRadius="10"
+                    Background="{DynamicResource SubtleBrush}" VerticalAlignment="Center">
+              <TextBlock Text="☾" FontSize="16" Foreground="{DynamicResource TextTertiaryBrush}"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" Spacing="2">
+              <TextBlock Text="{DynamicResource NoAgentWorking}" Classes="row" />
+              <TextBlock Text="{DynamicResource NoAgentWorkingHint}" Classes="caption" />
+            </StackPanel>
+          </Grid>
+        </Border>
+      </Grid>
+
+      <!-- Battery, limits, messages -->
+      <StackPanel Grid.Row="3" Margin="18,0,18,8" Spacing="4" VerticalAlignment="Top">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <TextBlock Text="▮" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
+                     VerticalAlignment="Center" />
+          <TextBlock Text="{Binding PowerLine}" FontSize="11"
+                     Foreground="{DynamicResource TextSecondaryBrush}" />
+        </StackPanel>
+        <TextBlock Text="{Binding MaxSessionText}" Classes="caption" />
+        <TextBlock Text="{Binding WarningsText}" Classes="warning" IsVisible="{Binding HasWarnings}" />
+        <TextBlock Text="{Binding StatusDetailText}" Classes="caption"
+                   Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap"
+                   IsVisible="{Binding HasStatusDetail}" />
+        <TextBlock Text="{Binding Message}" Classes="caption"
+                   Foreground="{DynamicResource AccentBrush}"
+                   IsVisible="{Binding IsMessageVisible}" />
+      </StackPanel>
+
+      <!-- Footer -->
+      <Border Grid.Row="4" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0"
+              Padding="10,7">
+        <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto">
+          <Button Classes="link" Command="{Binding ShowSettingsCommand}" CommandParameter="General">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <TextBlock Text="⚙" FontSize="12" />
+              <TextBlock Text="{DynamicResource Settings}" />
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="1" Classes="link" Command="{Binding ShowSettingsCommand}" CommandParameter="Agents">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <TextBlock Text="◈" FontSize="12" />
+              <TextBlock Text="{DynamicResource Agents}" />
+            </StackPanel>
+          </Button>
+          <TextBlock Grid.Column="3" Text="{Binding VersionText}" FontSize="10"
+                     Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center"
+                     Margin="0,0,6,0" />
+          <Button Grid.Column="4" Classes="link" Command="{Binding QuitCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <TextBlock Text="⏻" FontSize="12" />
+              <TextBlock Text="{DynamicResource Quit}" />
+            </StackPanel>
+          </Button>
+        </Grid>
+      </Border>
+    </Grid>
+  </Border>
+</Window>

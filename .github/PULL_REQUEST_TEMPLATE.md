@@ -19,7 +19,8 @@
 xcodebuild -scheme StillOn -destination 'platform=macOS' test
 ```
 
-- [ ] The full test suite passes.
+- [ ] The full macOS test suite passes (`xcodebuild`).
+- [ ] The Windows test suite passes (`dotnet test windows/StillOn.Windows.sln -c Release`), if Windows changed.
 - [ ] I tested both Light and Dark Mode (if the UI changed).
 - [ ] I tested English and Spanish (if strings changed).
 - [ ] Quitting and `kill -9` leave `SleepDisabled 0` (if power management changed).

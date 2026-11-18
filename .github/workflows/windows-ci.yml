@@ -1,0 +1,50 @@
+name: Windows CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "windows/**"
+      - ".github/workflows/windows-ci.yml"
+  pull_request:
+    paths:
+      - "windows/**"
+      - ".github/workflows/windows-ci.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: windows-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build, test, package
+    runs-on: windows-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+          cache: true
+          cache-dependency-path: windows/**/*.csproj
+
+      - name: Show SDK
+        run: dotnet --info
+
+      - name: Test core
+        run: dotnet test windows/StillOn.Windows.sln -c Release --nologo
+
+      - name: Build portable app
+        run: pwsh -File windows/build.ps1 -Runtime win-x64 -SkipTests -SkipInstaller
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: stillon-windows-x64
+          path: windows/dist/*.zip
+          if-no-files-found: error

@@ -8,8 +8,8 @@ permissions:
   contents: write
 
 jobs:
-  release:
-    name: Build and publish
+  macos:
+    name: macOS build
     runs-on: macos-latest
     timeout-minutes: 45
 
@@ -24,7 +24,7 @@ jobs:
         run: |
           VERSION=$(xcodebuild -project StillOn.xcodeproj -scheme StillOn -showBuildSettings \
             | awk '/MARKETING_VERSION/ {print $3; exit}')
-          echo "App version: $VERSION"
+          echo "macOS version: $VERSION"
           if [ "v$VERSION" != "${GITHUB_REF_NAME}" ]; then
             echo "Tag ${GITHUB_REF_NAME} does not match MARKETING_VERSION $VERSION" >&2
             exit 1
@@ -36,10 +36,74 @@ jobs:
       - name: Package ZIP and DMG
         run: Tools/package.sh
 
+      - name: Upload macOS artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: dist/*
+          if-no-files-found: error
+
+  windows:
+    name: Windows build
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+          cache: true
+          cache-dependency-path: windows/**/*.csproj
+
+      - name: Verify tag matches app version
+        shell: pwsh
+        run: |
+          [xml]$project = Get-Content windows/src/StillOn.Windows/StillOn.Windows.csproj
+          $version = ($project.Project.PropertyGroup | Where-Object { $_.Version } | Select-Object -First 1).Version
+          Write-Host "Windows version: $version"
+          if ("v$version" -ne $env:GITHUB_REF_NAME) {
+              throw "Tag $env:GITHUB_REF_NAME does not match Windows version $version"
+          }
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Build installer and portable ZIP
+        run: pwsh -File windows/build.ps1 -Runtime win-x64
+
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: windows/dist/*
+          if-no-files-found: error
+
+  publish:
+    name: Publish release
+    runs-on: ubuntu-latest
+    needs: [macos, windows]
+
+    steps:
+      - name: Download macOS artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: macos
+          path: dist
+
+      - name: Download Windows artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: windows
+          path: dist
+
       - name: Write checksums
         run: |
           cd dist
-          shasum -a 256 *.zip *.dmg > SHA256SUMS.txt
+          sha256sum * > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Publish GitHub release
@@ -47,6 +111,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "${GITHUB_REF_NAME}" \
-            dist/*.zip dist/*.dmg dist/SHA256SUMS.txt \
+            dist/* \
+            --repo "${GITHUB_REPOSITORY}" \
             --title "StillOn ${GITHUB_REF_NAME#v}" \
             --generate-notes
