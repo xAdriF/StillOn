@@ -45,6 +45,7 @@ $appHelper = Join-Path $appOut "helper"
 New-Item -ItemType Directory -Force -Path $appHelper | Out-Null
 Copy-Item (Join-Path $helperOut "StillOn.Helper.exe") (Join-Path $appHelper "StillOn.Helper.exe") -Force
 Copy-Item "THIRD-PARTY-NOTICES.md" (Join-Path $appOut "THIRD-PARTY-NOTICES.md") -Force
+Copy-Item "README.md" (Join-Path $appOut "README-Windows.md") -Force
 Copy-Item "..\LICENSE" (Join-Path $appOut "LICENSE.txt") -Force
 
 $zip = Join-Path $dist "StillOn-$version-$Runtime.zip"
