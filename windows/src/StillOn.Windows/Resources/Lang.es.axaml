@@ -131,7 +131,7 @@
   <sys:String x:Key="CopyDiagnostics">Copiar diagnóstico</sys:String>
   <sys:String x:Key="Copied">Copiado</sys:String>
   <sys:String x:Key="Licenses">Licencias</sys:String>
-  <sys:String x:Key="LicenseText">Licencia MIT. Creado con .NET y Avalonia. No incluye código de terceros.</sys:String>
+  <sys:String x:Key="LicenseText">Licencia MIT. Creado con .NET y Avalonia. Consulta THIRD-PARTY-NOTICES.md.</sys:String>
 
   <sys:String x:Key="TrayOpen">Abrir StillOn</sys:String>
   <sys:String x:Key="TraySettings">Ajustes…</sys:String>

@@ -298,7 +298,7 @@ Bug reports, feature ideas, and pull requests are welcome. Read [CONTRIBUTING.md
 
 ## License
 
-MIT — see [LICENSE](LICENSE). No third-party code is bundled. StillOn is built on Apple frameworks (SwiftUI, AppKit, IOKit, ServiceManagement, UserNotifications, Security). SF Symbols are used under Apple’s SF Symbols license.
+MIT — see [LICENSE](LICENSE). The macOS app has no third-party dependencies and is built on Apple frameworks (SwiftUI, AppKit, IOKit, ServiceManagement, UserNotifications, Security); SF Symbols are used under Apple’s SF Symbols license. The Windows app bundles .NET and Avalonia under their MIT licenses; see [third-party notices](windows/THIRD-PARTY-NOTICES.md).
 
 StillOn is an independent project and is not affiliated with Anthropic, OpenAI, Google, GitHub, or any agent vendor. Product names are used only to describe compatibility.
 
