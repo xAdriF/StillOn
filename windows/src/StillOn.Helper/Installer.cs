@@ -43,7 +43,7 @@ internal static class Installer
 
             var create = Run("sc.exe",
                 "create", HelperProtocol.ServiceName,
-                "binPath=", $"\"{HelperPaths.InstalledExecutable}\"",
+                "binPath=", HelperPaths.InstalledExecutable,
                 "start=", "auto",
                 "DisplayName=", "StillOn helper");
             if (create.ExitCode != 0)
