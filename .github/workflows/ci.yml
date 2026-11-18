@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build and test
+    runs-on: macos-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Run tests
+        run: |
+          xcodebuild \
+            -project StillOn.xcodeproj \
+            -scheme StillOn \
+            -destination 'platform=macOS' \
+            test
+
+      - name: Build universal release
+        run: Tools/build.sh release
+
+      - name: Verify architectures
+        run: |
+          lipo -info build/Build/Products/Release/StillOn.app/Contents/MacOS/StillOn
+          lipo -info build/Build/Products/Release/StillOn.app/Contents/MacOS/StillOn | grep -q arm64
+          lipo -info build/Build/Products/Release/StillOn.app/Contents/MacOS/StillOn | grep -q x86_64

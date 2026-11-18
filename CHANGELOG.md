@@ -1,0 +1,34 @@
+# Changelog
+
+All notable changes to StillOn are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [1.0.0] — 2026-11-18
+
+First public release.
+
+### Added
+
+- Menu bar app that keeps a Mac awake with a standard IOKit assertion.
+- Closed-lid protection through the documented `SleepDisabled` setting and a
+  privileged helper installed with administrator approval.
+- Manual switch plus timers from 15 minutes to 24 hours, or no limit.
+- Verified states: `Active` only after the system setting is read back.
+- Safety limits: battery floor, optional power-adapter requirement, optional
+  maximum session length, and thermal-pressure checks.
+- Crash recovery: journaled power changes and a helper lease that restores the
+  previous setting after a crash or force-quit.
+- Detection for 13 coding agents plus custom CLI commands, with optional hooks
+  for exact task boundaries.
+- English and Spanish localization.
+- Onboarding, settings, diagnostics, and headless setup commands.
+- Universal build for Apple silicon and Intel.
+
+### Security
+
+- The helper exposes one allow-listed operation: `pmset disablesleep`.
+- No network code, accounts, analytics, or telemetry.
+- No access to prompts, code, transcripts, or project files.
+
+[1.0.0]: https://github.com/xAdriF/StillOn/releases/tag/v1.0.0

@@ -1,0 +1,98 @@
+name: Bug report
+description: Something is not working as expected
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Please include enough detail to reproduce it.
+        For security issues, follow SECURITY.md instead of opening a public issue.
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      description: "Apple menu ▸ About This Mac ▸ More Info"
+      placeholder: "14.5 (23F79) or 26.0 (25A354)"
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Mac model and chip
+      placeholder: "MacBook Air M4, 16 GB"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: StillOn version
+      description: "Settings ▸ About, or the value shown in the menu bar popover"
+      placeholder: "1.0.0 (1)"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install StillOn?
+      options:
+        - DMG from GitHub Releases
+        - Built from source
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: What is affected?
+      options:
+        - Closed-lid protection / helper
+        - Keep Mac Awake switch or timer
+        - Agent detection or hooks
+        - Menu bar icon or popover
+        - Settings, onboarding, or language
+        - Installation, update, or uninstall
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open StillOn
+        2. Turn on...
+        3. Close the lid...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: Paste the output of the command below. Review it before posting.
+      render: shell
+      placeholder: |
+        /Applications/StillOn.app/Contents/MacOS/StillOn --diagnostics
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I am using the latest release.
+          required: true
+        - label: I searched existing issues before opening this one.
+          required: true
+        - label: This is not a security issue (those go through SECURITY.md).
+          required: true

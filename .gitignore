@@ -1,0 +1,15 @@
+# Build output and local artifacts
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+.DS_Store
+.snapshots/
+.captures/
+*.xcresult
+dist/
+.swiftpm/
+*.dSYM/
+*.ipa
+*.dmg
+*.zip

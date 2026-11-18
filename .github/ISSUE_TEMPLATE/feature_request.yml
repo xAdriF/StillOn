@@ -1,0 +1,54 @@
+name: Feature request
+description: Suggest an improvement or a new integration
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        StillOn stays deliberately small and never trades safety for convenience.
+        Describe the problem first; the implementation is usually easier to discuss afterwards.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      placeholder: "When I ... I have to ..."
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like StillOn to do?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you have considered
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Power management
+        - Agent integrations
+        - Timers and safety limits
+        - Menu bar and popover
+        - Settings and onboarding
+        - Localization
+        - Packaging and distribution
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and discussions for this idea.
+          required: true
+        - label: This feature does not require reading prompts, code, or transcripts.
+          required: true
+        - label: This feature does not weaken the safety limits or the helper allow-list.
+          required: true
