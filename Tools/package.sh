@@ -3,13 +3,13 @@
 # Packages the Release build as a ZIP and a DMG for GitHub Releases.
 #
 # Usage:
-#   Tools/package.sh            # package build/Build/Products/Release
+#   Tools/package.sh            # package build.noindex/Build/Products/Release
 #   Tools/package.sh --build    # run Tools/build.sh release first
 #
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-APP="$ROOT/build/Build/Products/Release/StillOn.app"
+APP="$ROOT/build.noindex/Build/Products/Release/StillOn.app"
 DIST="$ROOT/dist"
 
 if [ "${1:-}" = "--build" ]; then

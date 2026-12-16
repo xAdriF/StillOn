@@ -148,7 +148,7 @@ This is the only way to prove the headline feature. It needs a laptop, a charger
 ```bash
 # 1. Build and install
 Tools/build.sh release
-cp -R build/Build/Products/Release/StillOn.app /Applications/
+cp -R build.noindex/Build/Products/Release/StillOn.app /Applications/
 
 # 2. Install closed-lid support (approve the administrator prompt)
 open -a /Applications/StillOn.app

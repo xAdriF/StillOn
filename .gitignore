@@ -1,5 +1,6 @@
 # Build output and local artifacts
 build/
+build.noindex/
 DerivedData/
 *.xcuserstate
 xcuserdata/

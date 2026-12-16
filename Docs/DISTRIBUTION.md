@@ -19,7 +19,7 @@ promise is closed-lid operation, Developer ID distribution is the correct choice
 
 ```bash
 Tools/build.sh release
-open build/Build/Products/Release/StillOn.app
+open build.noindex/Build/Products/Release/StillOn.app
 ```
 
 - Signed ad-hoc (`codesign -s -`), universal.
@@ -45,9 +45,9 @@ open build/Build/Products/Release/StillOn.app
 3. Verify the signature and the helper:
 
    ```bash
-   codesign --verify --deep --strict --verbose=2 build/export/StillOn.app
-   codesign -dv --entitlements - build/export/StillOn.app
-   codesign -dv build/export/StillOn.app/Contents/Library/LaunchDaemons/com.stillon.helper
+   codesign --verify --deep --strict --verbose=2 build.noindex/export/StillOn.app
+   codesign -dv --entitlements - build.noindex/export/StillOn.app
+   codesign -dv build.noindex/export/StillOn.app/Contents/Library/LaunchDaemons/com.stillon.helper
    ```
 
    The app and the helper must share the same Team ID. The helper is **not**
@@ -56,14 +56,14 @@ open build/Build/Products/Release/StillOn.app
 ## Notarization
 
 ```bash
-ditto -c -k --keepParent build/export/StillOn.app build/StillOn.zip
+ditto -c -k --keepParent build.noindex/export/StillOn.app build.noindex/StillOn.zip
 
-xcrun notarytool submit build/StillOn.zip \
+xcrun notarytool submit build.noindex/StillOn.zip \
   --keychain-profile "AC_PASSWORD" \
   --wait
 
-xcrun stapler staple build/export/StillOn.app
-spctl --assess --type execute --verbose=4 build/export/StillOn.app
+xcrun stapler staple build.noindex/export/StillOn.app
+spctl --assess --type execute --verbose=4 build.noindex/export/StillOn.app
 ```
 
 Create the keychain profile once:

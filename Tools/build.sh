@@ -16,7 +16,9 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 MODE="${1:-debug}"
-DERIVED="$ROOT/build"
+# The ".noindex" suffix keeps Spotlight, and therefore Launchpad, from
+# listing every build as another installed copy of StillOn.
+DERIVED="$ROOT/build.noindex"
 PROJECT="$ROOT/StillOn.xcodeproj"
 LSREG="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
 
@@ -58,14 +60,14 @@ case "$MODE" in
     : "${TEAM_ID:?Set TEAM_ID to archive with a Developer ID}"
     xcodebuild -project "$PROJECT" -scheme StillOn -configuration Release \
       -destination 'generic/platform=macOS' \
-      -archivePath "$ROOT/build/StillOn.xcarchive" \
+      -archivePath "$ROOT/build.noindex/StillOn.xcarchive" \
       DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
       archive
     xcodebuild -exportArchive \
-      -archivePath "$ROOT/build/StillOn.xcarchive" \
-      -exportPath "$ROOT/build/export" \
+      -archivePath "$ROOT/build.noindex/StillOn.xcarchive" \
+      -exportPath "$ROOT/build.noindex/export" \
       -exportOptionsPlist "$ROOT/Packaging/ExportOptions.plist"
-    echo "Exported: $ROOT/build/export/StillOn.app"
+    echo "Exported: $ROOT/build.noindex/export/StillOn.app"
     ;;
   *)
     echo "Unknown mode: $MODE" >&2

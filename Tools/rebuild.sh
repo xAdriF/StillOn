@@ -22,13 +22,13 @@ pkill -f "StillOn.app/Contents/MacOS/StillOn" 2>/dev/null || true
 sleep 1
 
 echo "▸ Removing previous builds…"
-rm -rf "$ROOT/build"
+rm -rf "$ROOT/build.noindex"
 
 echo "▸ Building ($MODE)…"
 "$ROOT/Tools/build.sh" "$MODE"
 
 if [ "$MODE" = "debug" ]; then
-  APP="$ROOT/build/Build/Products/Debug/StillOn.app"
+  APP="$ROOT/build.noindex/Build/Products/Debug/StillOn.app"
   echo "▸ Launching…"
   "$APP/Contents/MacOS/StillOn" >/dev/null 2>&1 &
 
@@ -39,5 +39,5 @@ if [ "$MODE" = "debug" ]; then
 
   echo "Done. Only /Applications/StillOn.app shows in Launchpad."
 else
-  echo "App: $ROOT/build/Build/Products/Release/StillOn.app"
+  echo "App: $ROOT/build.noindex/Build/Products/Release/StillOn.app"
 fi

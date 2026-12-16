@@ -81,7 +81,7 @@ Or from the terminal:
 
 ```bash
 Tools/build.sh release      # universal Release build
-open build/Build/Products/Release/StillOn.app
+open build.noindex/Build/Products/Release/StillOn.app
 ```
 
 Tests:
