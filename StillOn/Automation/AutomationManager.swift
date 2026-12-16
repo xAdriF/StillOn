@@ -14,6 +14,10 @@ final class AutomationManager {
     private(set) var lastEvaluation = "Starting…"
     private(set) var lastError: String?
 
+    /// Set when the user asks for protection but a safety limit blocks it. The
+    /// popover surfaces this prominently so the switch never looks broken.
+    private(set) var protectionBlockedReason: String?
+
     private let settings: SettingsStore
     private let powerManager: PowerManager
     private let safety: SafetyManager
@@ -129,17 +133,20 @@ final class AutomationManager {
             guard decision.isAllowed else {
                 lastError = decision.blockReason
                 lastEvaluation = decision.blockReason ?? "Blocked by safety"
+                protectionBlockedReason = decision.blockReason
                 notifyOnce(.attentionRequired,
                            title: String(localized: "Protection stopped"),
                            body: decision.blockReason ?? String(localized: "Protection stopped."))
                 clearTimer()
                 return
             }
+            protectionBlockedReason = nil
             await engage(allowAuthorization: settings.closedLidConsentGiven)
             // A timer without protection would show a misleading countdown.
             if !powerManager.snapshot.isProtecting { clearTimer() }
             lastEvaluation = "On by the user"
         } else {
+            protectionBlockedReason = nil
             clearTimer()
             engagedSince = nil
             await powerManager.disengage(reason: "turned off by the user")

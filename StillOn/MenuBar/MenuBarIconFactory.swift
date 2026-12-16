@@ -9,21 +9,28 @@ import AppKit
 enum MenuBarIconFactory {
     static func image(style: MenuBarIconStyle, isActive: Bool, limited: Bool) -> NSImage {
         let size = NSSize(width: 25, height: 18)
+        let showsDot = isActive || limited
         let image = NSImage(size: size, flipped: false) { _ in
             NSColor.black.setFill()
 
+            // The glyph is centered in the item when there is no status dot,
+            // and nudged left to make room for the dot when it is shown.
+            let glyphWidth: CGFloat
+            let centerX: CGFloat
             switch style {
             case .brand:
-                if !drawLogo(width: 21.0, centerX: 10.7) {
-                    drawInfinity(width: 21.0, centerX: 10.7)
-                }
+                glyphWidth = 21.0
+                centerX = showsDot ? 10.7 : size.width / 2
             case .compact:
-                if !drawLogo(width: 17.0, centerX: 9.6) {
-                    drawInfinity(width: 17.0, centerX: 9.6)
-                }
+                glyphWidth = 17.0
+                centerX = showsDot ? 9.6 : size.width / 2
             }
 
-            if isActive || limited {
+            if !drawLogo(width: glyphWidth, centerX: centerX) {
+                drawInfinity(width: glyphWidth, centerX: centerX)
+            }
+
+            if showsDot {
                 drawStatusDot(active: isActive,
                               x: style == .brand ? 22.2 : 19.9)
             }

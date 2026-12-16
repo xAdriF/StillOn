@@ -190,7 +190,6 @@ final class SettingsStore {
         requirePowerAdapter = false
         batteryFloor = 20
         maxProtectionMinutes = 240
-        notificationsEnabled = true
     }
 
     func resetAll() {

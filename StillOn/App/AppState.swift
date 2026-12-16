@@ -350,4 +350,41 @@ final class AppState {
         }
         return nil
     }
+
+    /// Prominent, actionable guidance shown when the user tries to start
+    /// protection but a safety limit blocks it. Mirrors `SafetyPolicy` so the
+    /// message is always accurate for the current conditions, and returns nil
+    /// once the block is resolved (for example, the charger is plugged in).
+    var protectionBlockedBanner: (title: String, message: String, showsSettings: Bool)? {
+        guard automation.protectionBlockedReason != nil,
+              !powerManager.snapshot.isProtecting,
+              powerManager.snapshot.state != .activating else { return nil }
+
+        let status = powerSource.status
+        if !status.isOnAC {
+            if settings.requirePowerAdapter {
+                return (String(localized: "Protection is off"),
+                        String(localized: "Connect a power adapter to keep this Mac awake."),
+                        false)
+            }
+            if !settings.allowOnBattery {
+                return (String(localized: "Protection is off"),
+                        String(localized: "Turn on “Allow protection on battery” in Settings ▸ Power, or connect the charger."),
+                        true)
+            }
+            if let percent = status.percentage, !status.isCharging, percent <= settings.batteryFloor {
+                return (String(localized: "Battery is low"),
+                        String(localized: "Charge above the battery floor or connect the charger."),
+                        false)
+            }
+        }
+        if status.thermalState == .critical {
+            return (String(localized: "The Mac is too hot"),
+                    String(localized: "Let the Mac cool down, then try again."),
+                    false)
+        }
+
+        // The block was resolved (conditions changed); hide the banner.
+        return nil
+    }
 }

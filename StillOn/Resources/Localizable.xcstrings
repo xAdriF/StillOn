@@ -489,6 +489,16 @@
         }
       }
     },
+    "Battery is low": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batería baja"
+          }
+        }
+      }
+    },
     "Battery is low (%lld%%).": {
       "localizations": {
         "es": {
@@ -529,6 +539,16 @@
         }
       }
     },
+    "By Adrián Fernández Murias": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hecho por Adrián Fernández Murias"
+          }
+        }
+      }
+    },
     "CPU %lld%%": {},
     "Cancel": {
       "localizations": {
@@ -556,6 +576,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Canal"
+          }
+        }
+      }
+    },
+    "Charge above the battery floor or connect the charger.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carga por encima del límite de batería o conecta el cargador."
           }
         }
       }
@@ -1403,6 +1433,16 @@
         }
       }
     },
+    "Let the Mac cool down, then try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja que el Mac se enfríe y vuelve a intentarlo."
+          }
+        }
+      }
+    },
     "Licenses": {
       "localizations": {
         "es": {
@@ -1885,6 +1925,16 @@
         }
       }
     },
+    "Open power settings": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir ajustes de energía"
+          }
+        }
+      }
+    },
     "OpenCode plugin installed. New turns report exact start and end.": {
       "localizations": {
         "es": {
@@ -2091,6 +2141,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Protección finalizada"
+          }
+        }
+      }
+    },
+    "Protection is off": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protección desactivada"
           }
         }
       }
@@ -2920,6 +2980,16 @@
         }
       }
     },
+    "The Mac is too hot": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El Mac está demasiado caliente"
+          }
+        }
+      }
+    },
     "The Mac is warm. Keep it on a hard, ventilated surface.": {
       "localizations": {
         "es": {
@@ -3176,6 +3246,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Activa las integraciones en Ajustes ▸ Agentes."
+          }
+        }
+      }
+    },
+    "Turn on “Allow protection on battery” in Settings ▸ Power, or connect the charger.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activa «Permitir protección con batería» en Ajustes ▸ Energía, o conecta el cargador."
           }
         }
       }

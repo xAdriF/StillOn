@@ -480,6 +480,18 @@ ES = {
     "Plugin-based: exact start and end of every turn.": "Basado en plugin: inicio y fin exactos de cada turno.",
     "No supported agents were detected. You can add custom agents later in Settings ▸ Agents.": "No se detectaron agentes compatibles. Puedes añadir agentes personalizados más adelante en Ajustes ▸ Agentes.",
 
+    "By Adrián Fernández Murias": "Hecho por Adrián Fernández Murias",
+
+    "Protection is off": "Protección desactivada",
+    "Turn on “Allow protection on battery” in Settings ▸ Power, or connect the charger.":
+        "Activa «Permitir protección con batería» en Ajustes ▸ Energía, o conecta el cargador.",
+    "Battery is low": "Batería baja",
+    "Charge above the battery floor or connect the charger.":
+        "Carga por encima del límite de batería o conecta el cargador.",
+    "The Mac is too hot": "El Mac está demasiado caliente",
+    "Let the Mac cool down, then try again.": "Deja que el Mac se enfríe y vuelve a intentarlo.",
+    "Open power settings": "Abrir ajustes de energía",
+
 }
 
 

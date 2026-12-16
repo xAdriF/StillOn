@@ -2,17 +2,20 @@ import AppKit
 import Observation
 import SwiftUI
 
-/// Owns the menu bar item, its popover and the right-click menu.
+/// Owns the menu bar item, its arrowless popover panel and the right-click menu.
+///
+/// The popover is a borderless, non-activating `NSPanel` (not `NSPopover`) so it
+/// renders flat — no arrow — like the native macOS menu bar popovers. Dismissal
+/// on an outside click is handled with a global event monitor.
 @MainActor
-final class StatusItemController: NSObject, NSPopoverDelegate {
+final class StatusItemController: NSObject {
     private let app: AppState
     private let statusItem: NSStatusItem
-    private let popover = NSPopover()
+    private var panel: NSPanel?
     private var hosting: NSHostingController<PopoverView>?
+    private var eventMonitor: Any?
 
     private var lastIconKey = ""
-    private var showRequestedAt: Date?
-    private var closeRequestedAt: Date?
 
     var onOpenSettings: ((SettingsTab) -> Void)?
     var onQuit: (() -> Void)?
@@ -22,14 +25,13 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         super.init()
         configureButton()
-        configurePopover()
     }
 
-    var popoverIsShown: Bool { popover.isShown }
+    var popoverIsShown: Bool { panel?.isVisible ?? false }
 
     #if DEBUG
     func capturePopover(to url: URL) {
-        guard let view = popover.contentViewController?.view else { return }
+        guard let view = panel?.contentViewController?.view else { return }
         DebugWindowCapture.capture(view, to: url)
     }
     #endif
@@ -46,14 +48,32 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         refreshIcon()
     }
 
-    private func configurePopover() {
-        popover.behavior = .transient
-        popover.animates = false
-        popover.delegate = self
-        popover.contentSize = NSSize(width: Theme.popoverWidth, height: 540)
+    private func makePanel() -> NSPanel {
+        let panel = NSPanel(
+            contentRect: NSRect(x: 0, y: 0, width: Theme.popoverWidth, height: 520),
+            styleMask: [.borderless, .nonactivatingPanel],
+            backing: .buffered,
+            defer: false
+        )
+        panel.isFloatingPanel = true
+        panel.level = .statusBar
+        panel.backgroundColor = .clear
+        panel.isOpaque = false
+        panel.hasShadow = true
+        panel.hidesOnDeactivate = false
+        panel.becomesKeyOnlyIfNeeded = false
+        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        return panel
     }
 
-    private func installPopoverContent() {
+    /// Views are created on first open: with the panel closed there is no
+    /// SwiftUI tree in memory.
+    private func ensureContent() {
+        if panel == nil {
+            panel = makePanel()
+        }
+        guard let panel, hosting == nil else { return }
+
         let root = PopoverView(
             app: app,
             onOpenSettings: { [weak self] tab in
@@ -67,37 +87,27 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         )
         let controller = NSHostingController(rootView: root)
         controller.sizingOptions = [.preferredContentSize]
-        // NSPopover hosts its content in its own window, which does not inherit
-        // NSApp.appearance. Apply the in-app override to the popover window (its
-        // material) as well as to the content, or a forced Dark Mode leaves
-        // white text over a light popover material.
+        // The panel has no material of its own; apply the in-app appearance to
+        // the content so a forced Dark Mode renders correctly.
         let appearance = AppAppearance.nsAppearance(for: app.settings.appearance)
-        popover.appearance = appearance
         controller.view.appearance = appearance
         hosting = controller
-        popover.contentViewController = controller
+        panel.contentViewController = controller
+
+        controller.view.layoutSubtreeIfNeeded()
+        let fitting = controller.view.fittingSize
+        if fitting.width > 0, fitting.height > 0 {
+            panel.setContentSize(fitting)
+        }
     }
 
     /// Warms layout and the preferred size so the first open is instant.
     func prepare() {
-        guard let view = hosting?.view else { return }
-        view.layoutSubtreeIfNeeded()
-        let fitting = view.fittingSize
-        if fitting.width > 0, fitting.height > 0 {
-            popover.contentSize = fitting
-        }
+        ensureContent()
     }
 
-    /// Views are created on first open: with the popover closed there is no
-    /// SwiftUI tree in memory.
-    private func ensureContent() {
-        guard popover.contentViewController == nil else { return }
-        installPopoverContent()
-        prepare()
-    }
+    // MARK: - Icon
 
-    /// Re-renders the icon only when the protection state or the chosen style
-    /// changes. No polling.
     func startObserving() {
         refreshIcon()
         observeIconInputs()
@@ -117,8 +127,6 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     }
 
     func stopObserving() { }
-
-    // MARK: - Icon
 
     func refreshIcon() {
         let state = app.powerManager.snapshot.state
@@ -157,23 +165,66 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     }
 
     private func toggle() {
-        if popover.isShown { closePopover() } else { showPopover() }
+        if popoverIsShown { closePopover() } else { showPopover() }
     }
 
     func showPopover() {
-        guard !popover.isShown, let button = statusItem.button else { return }
-        showRequestedAt = Date()
+        guard !popoverIsShown, let button = statusItem.button else { return }
         ensureContent()
+        positionPanel()
         app.uiDidAppear()
         NSApp.activate(ignoringOtherApps: true)
-        popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
-        popover.contentViewController?.view.window?.makeKey()
+        panel?.makeKeyAndOrderFront(nil)
+        startEventMonitor()
         NotificationCenter.default.post(name: .stillOnPopoverDidShow, object: nil)
     }
 
     func closePopover() {
-        closeRequestedAt = Date()
-        popover.performClose(nil)
+        guard popoverIsShown else { return }
+        stopEventMonitor()
+        panel?.orderOut(nil)
+        app.uiDidDisappear()
+        // Drop the SwiftUI tree: countdowns and agent rows schedule 1 s updates,
+        // and the panel keeps its content controller alive after closing.
+        // Rebuilding on demand keeps the app completely idle (and its memory
+        // lower) while closed.
+        panel?.contentViewController = nil
+        hosting = nil
+        NotificationCenter.default.post(name: .stillOnPopoverDidClose, object: nil)
+    }
+
+    /// Centers the panel under the menu bar item, keeping it on screen.
+    private func positionPanel() {
+        guard let panel, let button = statusItem.button, let buttonWindow = button.window else { return }
+        let buttonRect = buttonWindow.convertToScreen(button.convert(button.bounds, to: nil))
+        let size = panel.frame.size
+        var x = buttonRect.midX - size.width / 2
+        if let screen = buttonWindow.screen {
+            let visible = screen.visibleFrame
+            x = min(max(x, visible.minX + 8), visible.maxX - size.width - 8)
+        }
+        let y = buttonRect.minY - size.height - 6
+        panel.setFrameOrigin(NSPoint(x: x, y: y))
+    }
+
+    /// Closes the panel when the user clicks anywhere outside it (the same
+    /// transient behaviour `NSPopover` provided). Local clicks — on the status
+    /// item itself or inside the panel — are handled elsewhere.
+    private func startEventMonitor() {
+        guard eventMonitor == nil else { return }
+        eventMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
+            guard let self, let panel = self.panel, panel.isVisible else { return }
+            if !panel.frame.contains(NSEvent.mouseLocation) {
+                DispatchQueue.main.async { self.closePopover() }
+            }
+        }
+    }
+
+    private func stopEventMonitor() {
+        if let eventMonitor {
+            NSEvent.removeMonitor(eventMonitor)
+            self.eventMonitor = nil
+        }
     }
 
     private func showContextMenu() {
@@ -213,39 +264,6 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
 
     @objc private func menuQuit() {
         onQuit?()
-    }
-
-    // MARK: - NSPopoverDelegate
-
-    nonisolated func popoverDidShow(_ notification: Notification) {
-        #if DEBUG
-        Task { @MainActor in
-            if let start = self.showRequestedAt {
-                NSLog("StillOn: popover shown in %.0f ms", Date().timeIntervalSince(start) * 1000)
-            }
-        }
-        #endif
-    }
-
-    nonisolated func popoverDidClose(_ notification: Notification) {
-        Task { @MainActor in
-            #if DEBUG
-            if let start = self.closeRequestedAt {
-                NSLog("StillOn: popover closed in %.0f ms", Date().timeIntervalSince(start) * 1000)
-            }
-            #endif
-            self.app.uiDidDisappear()
-            // Drop the SwiftUI tree: countdowns and agent rows schedule 1 s
-            // updates, and the popover keeps its content controller alive
-            // after closing. Rebuilding on demand costs ~60 ms and keeps the
-            // app completely idle (and its memory lower) while closed.
-            self.popover.contentViewController = nil
-            self.hosting = nil
-            #if DEBUG
-            NSLog("StillOn: popover content released=%@", self.popover.contentViewController == nil ? "yes" : "no")
-            #endif
-            NotificationCenter.default.post(name: .stillOnPopoverDidClose, object: nil)
-        }
     }
 }
 

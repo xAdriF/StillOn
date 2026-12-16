@@ -40,6 +40,8 @@ struct PopoverView: View {
             mainControl
             if customTimerVisible {
                 customTimerCard
+            } else if let blocked = app.protectionBlockedBanner {
+                protectionBlockedBanner(blocked)
             } else if snapshot.state == .attentionRequired, snapshot.lidSleepDisabled {
                 restoreBanner
             } else if shouldShowClosedLidBanner {
@@ -51,6 +53,11 @@ struct PopoverView: View {
         }
         .padding(Theme.padding)
         .frame(width: Theme.popoverWidth)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5)
+        )
     }
 
     // MARK: - Header
@@ -239,6 +246,36 @@ struct PopoverView: View {
             return String(localized: "ends \(DurationFormatter.countdown(to: deadline))")
         }
         return String(localized: "No limit")
+    }
+
+    // MARK: - Protection blocked banner
+
+    /// Shown when the user tries to start protection but a safety limit blocks
+    /// it, so the switch never appears to "do nothing".
+    private func protectionBlockedBanner(_ info: (title: String, message: String, showsSettings: Bool)) -> some View {
+        CardSurface(padding: 11) {
+            HStack(alignment: .center, spacing: 9) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(StatusTone.attention.color)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(info.title)
+                        .font(.system(size: 11.5, weight: .medium))
+                    Text(info.message)
+                        .font(.stillonCaption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 4)
+                if info.showsSettings {
+                    Button("Settings") { onOpenSettings(.power) }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                        .accessibilityLabel("Open power settings")
+                }
+            }
+        }
     }
 
     // MARK: - Closed-lid setup banner
