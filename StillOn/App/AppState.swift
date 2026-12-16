@@ -80,6 +80,13 @@ final class AppState {
         powerSource.start()
         observeProtectionForPolling()
         await powerManager.prepare()
+        // Hooks written by a build that no longer exists fail on every agent
+        // event; point them back at a binary that is there.
+        if !AppInfo.isRunningTests {
+            for provider in HookInstallation.repairBrokenHooks() {
+                diagnostics.info("Agents", "Repaired the \(provider.key) hook (its binary was missing)")
+            }
+        }
         monitor.start()
         await monitor.scanNow()
         _ = safety.evaluate(settings: settings, isEngaged: false)
@@ -332,8 +339,10 @@ final class AppState {
         var warnings = safety.warnings
         // If safety is the reason nothing is protecting while an agent runs,
         // say it in the popover instead of leaving the switch looking idle.
+        // The blocked banner already explains it; don't say it twice.
         if let reason = safety.blockedReason,
            !powerManager.snapshot.isProtecting,
+           protectionBlockedBanner == nil,
            !warnings.contains(reason) {
             warnings.insert(reason, at: 0)
         }
@@ -361,30 +370,66 @@ final class AppState {
               powerManager.snapshot.state != .activating else { return nil }
 
         let status = powerSource.status
-        if !status.isOnAC {
-            if settings.requirePowerAdapter {
-                return (String(localized: "Protection is off"),
-                        String(localized: "Connect a power adapter to keep this Mac awake."),
-                        false)
-            }
-            if !settings.allowOnBattery {
-                return (String(localized: "Protection is off"),
-                        String(localized: "Turn on “Allow protection on battery” in Settings ▸ Power, or connect the charger."),
-                        true)
-            }
-            if let percent = status.percentage, !status.isCharging, percent <= settings.batteryFloor {
-                return (String(localized: "Battery is low"),
-                        String(localized: "Charge above the battery floor or connect the charger."),
-                        false)
-            }
-        }
-        if status.thermalState == .critical {
+        let guidance = Self.blockedGuidance(isOnAC: status.isOnAC,
+                                            isCharging: status.isCharging,
+                                            batteryPercent: status.percentage,
+                                            requirePowerAdapter: settings.requirePowerAdapter,
+                                            allowOnBattery: settings.allowOnBattery,
+                                            batteryFloor: settings.batteryFloor,
+                                            thermalCritical: status.thermalState == .critical)
+        switch guidance {
+        case .connectAdapter:
+            return (String(localized: "Protection is off"),
+                    String(localized: "Connect a power adapter to keep this Mac awake."),
+                    false)
+        case .batteryBelowFloorConnectCharger:
+            return (String(localized: "Battery is low"),
+                    String(localized: "Connect a power adapter to keep this Mac awake."),
+                    false)
+        case .batteryBelowFloor:
+            return (String(localized: "Battery is low"),
+                    String(localized: "Charge above the battery floor or connect the charger."),
+                    false)
+        case .allowBattery:
+            return (String(localized: "Protection is off"),
+                    String(localized: "Turn on “Allow protection on battery” in Settings ▸ Power, or connect the charger."),
+                    true)
+        case .tooHot:
             return (String(localized: "The Mac is too hot"),
                     String(localized: "Let the Mac cool down, then try again."),
                     false)
+        case nil:
+            // The block was resolved (conditions changed); hide the banner.
+            return nil
         }
+    }
 
-        // The block was resolved (conditions changed); hide the banner.
+    enum BlockedGuidance: Equatable {
+        case connectAdapter
+        /// Below the floor with battery protection off: only the charger helps.
+        case batteryBelowFloorConnectCharger
+        case batteryBelowFloor
+        case allowBattery
+        case tooHot
+    }
+
+    /// Picks the advice that actually unblocks protection. The battery floor
+    /// is checked before the battery switch: turning the switch on would not
+    /// help while the battery is below the floor.
+    nonisolated static func blockedGuidance(isOnAC: Bool,
+                                isCharging: Bool,
+                                batteryPercent: Int?,
+                                requirePowerAdapter: Bool,
+                                allowOnBattery: Bool,
+                                batteryFloor: Int,
+                                thermalCritical: Bool) -> BlockedGuidance? {
+        if !isOnAC {
+            if requirePowerAdapter { return .connectAdapter }
+            let belowFloor = batteryPercent.map { $0 <= batteryFloor && !isCharging } ?? false
+            if belowFloor { return allowOnBattery ? .batteryBelowFloor : .batteryBelowFloorConnectCharger }
+            if !allowOnBattery { return .allowBattery }
+        }
+        if thermalCritical { return .tooHot }
         return nil
     }
 }

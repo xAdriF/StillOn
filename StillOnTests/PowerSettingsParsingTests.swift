@@ -74,4 +74,16 @@ final class PowerSettingsParsingTests: XCTestCase {
         let decoded = try JSONDecoder().decode(PowerLedger.self, from: data)
         XCTAssertEqual(decoded, ledger)
     }
+
+    func testFirstEngagementRecordsCurrentValue() {
+        XCTAssertFalse(PowerManager.originalSleepDisabled(current: false, alreadyEngaged: false, recorded: false))
+        // Another tool had already disabled sleep: restore that, not 0.
+        XCTAssertTrue(PowerManager.originalSleepDisabled(current: true, alreadyEngaged: false, recorded: false))
+    }
+
+    func testReEngagementKeepsTheOriginalValue() {
+        // After wake or a relaunch StillOn's own `1` is current; the user's `0`
+        // must survive so turning protection off restores normal sleep.
+        XCTAssertFalse(PowerManager.originalSleepDisabled(current: true, alreadyEngaged: true, recorded: false))
+    }
 }

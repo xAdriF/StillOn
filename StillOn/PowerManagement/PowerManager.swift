@@ -152,7 +152,9 @@ final class PowerManager {
         guard let before else {
             return (false, String(localized: "StillOn could not read the current sleep setting."))
         }
-        previousSleepDisabled = before
+        previousSleepDisabled = Self.originalSleepDisabled(current: before,
+                                                           alreadyEngaged: closedLidEngaged,
+                                                           recorded: previousSleepDisabled)
 
         do {
             let applied = try await helper.setSleepDisabled(true, leaseSeconds: leaseSeconds,
@@ -170,13 +172,23 @@ final class PowerManager {
 
         closedLidEngaged = true
         RecoveryLedgerStore.save(PowerLedger(engaged: true,
-                                            previousSleepDisabled: before,
+                                            previousSleepDisabled: previousSleepDisabled,
                                             appliedSleepDisabled: true,
                                             startedAt: Date(),
                                             channel: helper.channel?.rawValue ?? "unknown",
                                             appVersion: AppInfo.version))
-        Log.power.notice("closed-lid protection engaged; previous SleepDisabled=\(before, privacy: .public)")
+        Log.power.notice("closed-lid protection engaged; previous SleepDisabled=\(self.previousSleepDisabled, privacy: .public)")
         return (true, String(localized: "Closed-lid protection verified."))
+    }
+
+    /// The value to restore on release. While StillOn already holds the
+    /// setting (revalidation after wake, or a journaled session adopted on
+    /// relaunch) the current value is StillOn's own `1`, not the user's, so the
+    /// value recorded when protection first started must be kept.
+    nonisolated static func originalSleepDisabled(current: Bool,
+                                                  alreadyEngaged: Bool,
+                                                  recorded: Bool) -> Bool {
+        alreadyEngaged ? recorded : current
     }
 
     // MARK: - Release

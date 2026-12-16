@@ -43,7 +43,7 @@ enum ProviderRegistry {
         hookEvents: ["SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse",
                      "Notification", "Stop", "SubagentStop", "SessionEnd", "PreCompact"],
         hookInstallerKind: .claudeSettings,
-        detectionQuality: "Hook-based: exact start and end of every task."
+        detectionQuality: String(localized: "Hook-based: exact start and end of every task.")
     )
 
     static let codex = AgentProviderDescriptor(
@@ -52,11 +52,11 @@ enum ProviderRegistry {
         shortName: "Codex",
         symbolName: "chevron.left.forwardslash.chevron.right",
         executableNames: ["codex"],
-        argvMarkers: ["/codex", "codex-cli", "@openai/codex"],
+        argvMarkers: ["bin/codex", "@openai/codex"],
         supportsHooks: true,
         hookEvents: ["agent-turn-complete"],
         hookInstallerKind: .codexConfig,
-        detectionQuality: "Notify hook where configured, process activity otherwise."
+        detectionQuality: String(localized: "Notify hook where configured, process activity otherwise.")
     )
 
     static let gemini = AgentProviderDescriptor(
@@ -69,7 +69,7 @@ enum ProviderRegistry {
         supportsHooks: false,
         hookEvents: [],
         hookInstallerKind: .none,
-        detectionQuality: "Process activity only. Task boundaries are estimated."
+        detectionQuality: String(localized: "Process activity only. Task boundaries are estimated.")
     )
 
     static let opencode = AgentProviderDescriptor(
@@ -82,7 +82,7 @@ enum ProviderRegistry {
         supportsHooks: true,
         hookEvents: ["UserPromptSubmit", "Stop"],
         hookInstallerKind: .opencodePlugin,
-        detectionQuality: "Plugin-based: exact start and end of every turn."
+        detectionQuality: String(localized: "Plugin-based: exact start and end of every turn.")
     )
 
     static let githubCopilot = AgentProviderDescriptor(
@@ -95,7 +95,7 @@ enum ProviderRegistry {
         supportsHooks: false,
         hookEvents: [],
         hookInstallerKind: .none,
-        detectionQuality: "Process activity only. Task boundaries are estimated."
+        detectionQuality: String(localized: "Process activity only. Task boundaries are estimated.")
     )
 
     static let cursor = AgentProviderDescriptor(
@@ -108,7 +108,7 @@ enum ProviderRegistry {
         supportsHooks: false,
         hookEvents: [],
         hookInstallerKind: .none,
-        detectionQuality: "Process activity only. Task boundaries are estimated."
+        detectionQuality: String(localized: "Process activity only. Task boundaries are estimated.")
     )
 
     static let aider = AgentProviderDescriptor(
@@ -121,7 +121,7 @@ enum ProviderRegistry {
         supportsHooks: false,
         hookEvents: [],
         hookInstallerKind: .none,
-        detectionQuality: "Process activity only. Task boundaries are estimated."
+        detectionQuality: String(localized: "Process activity only. Task boundaries are estimated.")
     )
 
     static let qwen = AgentProviderDescriptor(
@@ -134,7 +134,7 @@ enum ProviderRegistry {
         supportsHooks: false,
         hookEvents: [],
         hookInstallerKind: .none,
-        detectionQuality: "Process activity only. Task boundaries are estimated."
+        detectionQuality: String(localized: "Process activity only. Task boundaries are estimated.")
     )
 
     static let amazonQ = AgentProviderDescriptor(
@@ -147,7 +147,7 @@ enum ProviderRegistry {
         supportsHooks: false,
         hookEvents: [],
         hookInstallerKind: .none,
-        detectionQuality: "Process activity only. Task boundaries are estimated."
+        detectionQuality: String(localized: "Process activity only. Task boundaries are estimated.")
     )
 
     static let goose = AgentProviderDescriptor(
@@ -160,7 +160,7 @@ enum ProviderRegistry {
         supportsHooks: false,
         hookEvents: [],
         hookInstallerKind: .none,
-        detectionQuality: "Process activity only. Task boundaries are estimated."
+        detectionQuality: String(localized: "Process activity only. Task boundaries are estimated.")
     )
 
     static let amp = AgentProviderDescriptor(
@@ -173,7 +173,7 @@ enum ProviderRegistry {
         supportsHooks: false,
         hookEvents: [],
         hookInstallerKind: .none,
-        detectionQuality: "Process activity only. Task boundaries are estimated."
+        detectionQuality: String(localized: "Process activity only. Task boundaries are estimated.")
     )
 
     static let crush = AgentProviderDescriptor(
@@ -186,7 +186,7 @@ enum ProviderRegistry {
         supportsHooks: false,
         hookEvents: [],
         hookInstallerKind: .none,
-        detectionQuality: "Process activity only. Task boundaries are estimated."
+        detectionQuality: String(localized: "Process activity only. Task boundaries are estimated.")
     )
 
     static let droid = AgentProviderDescriptor(
@@ -199,7 +199,7 @@ enum ProviderRegistry {
         supportsHooks: false,
         hookEvents: [],
         hookInstallerKind: .none,
-        detectionQuality: "Process activity only. Task boundaries are estimated."
+        detectionQuality: String(localized: "Process activity only. Task boundaries are estimated.")
     )
 
     static let builtins: [AgentProviderDescriptor] = [

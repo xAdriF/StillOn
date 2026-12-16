@@ -150,6 +150,51 @@ final class HookIntegrationTests: XCTestCase {
         XCTAssertEqual(try String(contentsOf: url, encoding: .utf8), invalid)
     }
 
+    func testHookPointingAtMissingBinaryIsBroken() throws {
+        let url = try makeTempSettings("""
+        {
+          "hooks": {
+            "Stop": [
+              { "hooks": [ { "type": "command",
+                "command": "'/nonexistent/DerivedData/StillOn.app/Contents/MacOS/StillOn' --hook claude Stop" } ] }
+            ]
+          }
+        }
+        """)
+        defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+
+        XCTAssertFalse(ClaudeHookInstaller.isInstalled(at: url))
+        XCTAssertTrue(ClaudeHookInstaller.needsRepair(at: url))
+
+        // Re-installing replaces the stale entry with a binary that exists.
+        try ClaudeHookInstaller.install(at: url)
+        XCTAssertTrue(ClaudeHookInstaller.isInstalled(at: url))
+        XCTAssertFalse(ClaudeHookInstaller.needsRepair(at: url))
+        XCTAssertFalse(ClaudeHookInstaller.hookExecutables(at: url).contains { $0.hasPrefix("/nonexistent") })
+    }
+
+    func testHookExecutableParsing() {
+        XCTAssertEqual(HookExecutable.executable(inCommand: "'/A B/StillOn' --hook claude Stop"), "/A B/StillOn")
+        XCTAssertEqual(HookExecutable.executable(inCommand: "/x/StillOn --hook claude Stop"), "/x/StillOn")
+        let codex = """
+        model = "o3"
+        # >>> StillOn >>>
+        notify = ["/gone/StillOn", "--hook", "codex", "agent-turn-complete"]
+        # <<< StillOn <<<
+        """
+        XCTAssertEqual(CodexNotifyInstaller.hookExecutable(in: codex), "/gone/StillOn")
+        XCTAssertNil(CodexNotifyInstaller.hookExecutable(in: "notify = [\"/other\"]"))
+    }
+
+    func testHooksPreferTheInstalledApp() {
+        let dev = "/Users/x/Library/Developer/Xcode/DerivedData/S/Build/Products/Debug/StillOn.app/Contents/MacOS/StillOn"
+        XCTAssertEqual(HookExecutable.preferredPath(current: dev, installedExists: true),
+                       HookExecutable.installedAppExecutable)
+        XCTAssertEqual(HookExecutable.preferredPath(current: dev, installedExists: false), dev)
+        let installed = "/Applications/Tools/StillOn.app/Contents/MacOS/StillOn"
+        XCTAssertEqual(HookExecutable.preferredPath(current: installed, installedExists: true), installed)
+    }
+
     func testAppleScriptEscaping() {
         XCTAssertEqual(AdministratorPowerClient.escapeForAppleScript(#"a"b\c"#), #"a\"b\\c"#)
     }

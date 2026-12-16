@@ -77,7 +77,8 @@ final class ProcessScanner: @unchecked Sendable {
                 classification = cached
             } else {
                 let path = executablePath(pid: pid)
-                let name = (path as NSString).lastPathComponent.lowercased()
+                let originalName = (path as NSString).lastPathComponent
+                let name = originalName.lowercased()
                 guard !name.isEmpty else { continue }
 
                 // Match by executable name first; inspect argv only for runtimes.
@@ -90,7 +91,7 @@ final class ProcessScanner: @unchecked Sendable {
                 } else {
                     argv = []
                 }
-                let provider = Self.classify(executableName: name, path: path, arguments: argv,
+                let provider = Self.classify(executableName: originalName, path: path, arguments: argv,
                                         descriptors: descriptors)
                 classification = CachedClassification(startKey: startKey,
                                                       path: path,
@@ -135,16 +136,27 @@ final class ProcessScanner: @unchecked Sendable {
         // Skip StillOn itself and its helper.
         if lowerName == "stillon" || lowerName == "com.stillon.helper" { return nil }
 
-        // 1. Exact executable match.
-        for descriptor in descriptors where descriptor.executableNames.contains(lowerName) {
-            return descriptor.id
+        // Desktop apps share names with the CLIs (Claude.app runs `Claude`,
+        // ChatGPT.app ships `Codex …` helpers). Inside an app bundle or
+        // framework only an exact, case-sensitive name counts: the CLIs are
+        // lowercase, the desktop apps are capitalized.
+        let insideBundle = lowerPath.contains(".app/") || lowerPath.contains(".framework/")
+
+        // 1. Executable name match.
+        for descriptor in descriptors {
+            if descriptor.executableNames.contains(executableName) { return descriptor.id }
+            if !insideBundle, descriptor.executableNames.contains(where: { $0.lowercased() == lowerName }) {
+                return descriptor.id
+            }
         }
 
         // 2. Argv marker match (agents started through node, bun, deno, uv…).
+        //    Only the command line is checked, never the executable's own
+        //    path: folder names such as `Application Support/Codex` would
+        //    otherwise turn unrelated processes into agents.
         for descriptor in descriptors {
             for marker in descriptor.argvMarkers where !marker.isEmpty {
-                let needle = marker.lowercased()
-                if joined.contains(needle) || lowerPath.contains(needle) {
+                if joined.contains(marker.lowercased()) {
                     return descriptor.id
                 }
             }

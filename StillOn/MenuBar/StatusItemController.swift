@@ -49,7 +49,7 @@ final class StatusItemController: NSObject {
     }
 
     private func makePanel() -> NSPanel {
-        let panel = NSPanel(
+        let panel = PopoverPanel(
             contentRect: NSRect(x: 0, y: 0, width: Theme.popoverWidth, height: 520),
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
@@ -63,6 +63,7 @@ final class StatusItemController: NSObject {
         panel.hidesOnDeactivate = false
         panel.becomesKeyOnlyIfNeeded = false
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        panel.onCancel = { [weak self] in self?.closePopover() }
         return panel
     }
 
@@ -264,6 +265,20 @@ final class StatusItemController: NSObject {
 
     @objc private func menuQuit() {
         onQuit?()
+    }
+}
+
+/// A borderless panel refuses key status by default, which would leave the
+/// custom timer field unable to receive typing. This one accepts it, without
+/// becoming the main window, and closes on Escape.
+final class PopoverPanel: NSPanel {
+    var onCancel: (() -> Void)?
+
+    override var canBecomeKey: Bool { true }
+    override var canBecomeMain: Bool { false }
+
+    override func cancelOperation(_ sender: Any?) {
+        onCancel?()
     }
 }
 

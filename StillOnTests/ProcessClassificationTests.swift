@@ -58,6 +58,43 @@ final class ProcessClassificationTests: XCTestCase {
                                              descriptors: descriptors))
     }
 
+    func testDesktopAppsAreNotTheirCLIs() {
+        // Claude desktop app.
+        XCTAssertNil(ProcessScanner.classify(executableName: "Claude",
+                                             path: "/Applications/Claude.app/Contents/MacOS/Claude",
+                                             arguments: [], descriptors: descriptors))
+        // ChatGPT's bundled Codex helpers.
+        XCTAssertNil(ProcessScanner.classify(
+            executableName: "Codex (Aperitif Renderer)",
+            path: "/Applications/ChatGPT.app/Contents/Frameworks/Codex Framework.framework/Versions/1/Helpers/Codex (Aperitif Renderer).app/Contents/MacOS/Codex (Aperitif Renderer)",
+            arguments: [], descriptors: descriptors))
+        XCTAssertNil(ProcessScanner.classify(
+            executableName: "codex-code-mode-host",
+            path: "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex-code-mode-host",
+            arguments: [], descriptors: descriptors))
+        // A node runtime that merely lives under a "Codex" folder.
+        XCTAssertNil(ProcessScanner.classify(
+            executableName: "node",
+            path: "/Users/me/Library/Application Support/Codex/runtime/bin/node",
+            arguments: ["/Users/me/Library/Application Support/Codex/runtime/bin/node",
+                        "/Users/me/Library/Application Support/Codex/runtime/node_modules/@oai/artifact-tool/dist/host-daemon.mjs"],
+            descriptors: descriptors))
+    }
+
+    func testBundledCLIsAreStillDetected() {
+        // Claude Code shipped inside the desktop app keeps its lowercase name.
+        XCTAssertEqual(ProcessScanner.classify(
+            executableName: "claude",
+            path: "/Users/me/Library/Application Support/Claude/claude-code/claude.app/Contents/MacOS/claude",
+            arguments: [], descriptors: descriptors), .claudeCode)
+        // npm-installed Codex runs through node.
+        XCTAssertEqual(ProcessScanner.classify(
+            executableName: "node",
+            path: "/opt/homebrew/bin/node",
+            arguments: ["node", "/opt/homebrew/bin/codex"],
+            descriptors: descriptors), .codex)
+    }
+
     func testStillOnAndHelperAreNeverAgents() {
         XCTAssertNil(ProcessScanner.classify(executableName: "stillon",
                                              path: "/Applications/StillOn.app/Contents/MacOS/StillOn",

@@ -52,9 +52,11 @@ enum CLIDiagnostics {
             let installed = descriptor.executableNames.first
                 .flatMap { AgentInstallDetector.locate($0) } != nil
             let hook = HookInstallation.isInstalled(descriptor.id)
+            let hookText = hook ? "yes"
+                : HookInstallation.needsRepair(descriptor.id) ? "broken (its StillOn binary is missing)" : "no"
             lines.append("  \(descriptor.displayName)")
             lines.append("    installed            : \(installed ? "yes" : "no")")
-            lines.append("    hook installed       : \(hook ? "yes" : "no")")
+            lines.append("    hook installed       : \(hookText)")
             lines.append("    processes            : \(matches.isEmpty ? "none" : matches.map { "pid \($0.pid)" }.joined(separator: ", "))")
         }
         lines.append("")

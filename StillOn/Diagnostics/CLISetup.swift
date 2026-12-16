@@ -37,7 +37,7 @@ enum CLISetup {
 
     private static func printUsage() {
         print("""
-        Usage: StillOn --setup <hooks|closed-lid|all>
+        Usage: StillOn --setup <hooks|closed-lid|login-item|restore-sleep|all>
 
           hooks       Install the documented Claude Code / Codex hooks so task
                       boundaries are exact (no administrator rights needed).

@@ -96,4 +96,26 @@ final class SafetyPolicyTests: XCTestCase {
             $0.contains("bajo consumo") || $0.contains("Low Power Mode")
         })
     }
+
+    // MARK: - Blocked banner guidance
+
+    private func guidance(onAC: Bool = false, percent: Int? = 50, requireAdapter: Bool = false,
+                          allowBattery: Bool = true, hot: Bool = false) -> AppState.BlockedGuidance? {
+        AppState.blockedGuidance(isOnAC: onAC, isCharging: false, batteryPercent: percent,
+                                 requirePowerAdapter: requireAdapter, allowOnBattery: allowBattery,
+                                 batteryFloor: 20, thermalCritical: hot)
+    }
+
+    func testBelowFloorWithBatteryOffAsksForTheCharger() {
+        // Turning on battery protection would not help at 10 %: say "charger".
+        XCTAssertEqual(guidance(percent: 10, allowBattery: false), .batteryBelowFloorConnectCharger)
+    }
+
+    func testBlockedGuidanceCases() {
+        XCTAssertEqual(guidance(percent: 50, allowBattery: false), .allowBattery)
+        XCTAssertEqual(guidance(percent: 10, allowBattery: true), .batteryBelowFloor)
+        XCTAssertEqual(guidance(requireAdapter: true), .connectAdapter)
+        XCTAssertEqual(guidance(onAC: true, hot: true), .tooHot)
+        XCTAssertNil(guidance(onAC: true, percent: 5, allowBattery: false))
+    }
 }

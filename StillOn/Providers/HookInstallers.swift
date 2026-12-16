@@ -29,14 +29,40 @@ enum ClaudeHookInstaller {
     }
 
     static func command(for event: String) -> String? {
-        guard let executable = Bundle.main.executableURL?.path else { return nil }
+        guard let executable = HookExecutable.path else { return nil }
         return "'\(executable)' --hook claude \(event)"
     }
 
-    static func isInstalled(at url: URL = settingsURL) -> Bool {
+    /// The executables referenced by StillOn's entries, one per entry.
+    static func hookExecutables(at url: URL = settingsURL) -> [String] {
         guard let data = FileManager.default.contents(atPath: url.path),
-              let text = String(data: data, encoding: .utf8) else { return false }
-        return text.contains("--hook claude")
+              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let hooks = root["hooks"] as? [String: Any] else { return [] }
+        var paths: [String] = []
+        for value in hooks.values {
+            for matcher in value as? [[String: Any]] ?? [] {
+                for entry in matcher["hooks"] as? [[String: Any]] ?? [] {
+                    guard let command = entry["command"] as? String,
+                          command.contains("--hook claude") else { continue }
+                    paths.append(HookExecutable.executable(inCommand: command))
+                }
+            }
+        }
+        return paths
+    }
+
+    /// True only when StillOn's entries exist *and* the binary they run is
+    /// still there. A hook pointing at a deleted build fails on every event.
+    static func isInstalled(at url: URL = settingsURL) -> Bool {
+        let paths = hookExecutables(at: url)
+        return !paths.isEmpty && paths.allSatisfy(HookExecutable.exists)
+    }
+
+    /// StillOn's entries exist but run a binary that is gone (a moved app or
+    /// a deleted Xcode build).
+    static func needsRepair(at url: URL = settingsURL) -> Bool {
+        let paths = hookExecutables(at: url)
+        return !paths.isEmpty && !paths.allSatisfy(HookExecutable.exists)
     }
 
     static func install(at url: URL = settingsURL) throws {
@@ -127,15 +153,40 @@ enum CodexNotifyInstaller {
     private static let markerStart = "# >>> StillOn >>>"
     private static let markerEnd = "# <<< StillOn <<<"
 
+    /// The executable in StillOn's managed `notify` line, if present.
+    static func hookExecutable(in text: String) -> String? {
+        guard let start = text.range(of: markerStart),
+              let end = text.range(of: markerEnd, range: start.upperBound..<text.endIndex) else { return nil }
+        let block = text[start.upperBound..<end.lowerBound]
+        guard let line = block.split(separator: "\n").first(where: {
+                  $0.trimmingCharacters(in: .whitespaces).hasPrefix("notify") }),
+              let open = line.firstIndex(of: "\"") else { return nil }
+        let rest = line[line.index(after: open)...]
+        guard let close = rest.firstIndex(of: "\"") else { return nil }
+        return String(rest[..<close])
+    }
+
     static func isInstalled() -> Bool {
-        guard let text = try? String(contentsOf: configURL, encoding: .utf8) else { return false }
-        return text.contains(markerStart)
+        guard let text = try? String(contentsOf: configURL, encoding: .utf8),
+              let path = hookExecutable(in: text) else { return false }
+        return HookExecutable.exists(path)
+    }
+
+    static func needsRepair() -> Bool {
+        guard let text = try? String(contentsOf: configURL, encoding: .utf8),
+              let path = hookExecutable(in: text) else { return false }
+        return !HookExecutable.exists(path)
     }
 
     static func install() throws -> Bool {
         let url = configURL
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(),
                                                 withIntermediateDirectories: true)
+        // Drop StillOn's own block first, so re-installing (or repairing a
+        // stale path) is not mistaken for the user's own `notify` key.
+        if (try? String(contentsOf: url, encoding: .utf8))?.contains(markerStart) == true {
+            try uninstall()
+        }
         var text = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
 
         // Never overwrite an existing notify key: that is the user's decision.
@@ -144,8 +195,7 @@ enum CodexNotifyInstaller {
         }
         guard !hasNotify else { return false }
 
-        guard let executable = Bundle.main.executableURL?.path else { return false }
-        if text.contains(markerStart) { try uninstall() }
+        guard let executable = HookExecutable.path else { return false }
         if !text.isEmpty, !text.hasSuffix("\n") { text += "\n" }
         text += """
         \(markerStart)
@@ -275,6 +325,44 @@ export default Plugin.define({
 """#
 }
 
+/// Which StillOn binary agent hooks should run.
+///
+/// Hooks outlive the build that wrote them. Pointing them at a build that is
+/// later deleted (an Xcode `DerivedData` product, a copy in Downloads) makes
+/// every agent event fail, so they prefer the installed copy in /Applications.
+enum HookExecutable {
+    static let installedAppExecutable = "/Applications/StillOn.app/Contents/MacOS/StillOn"
+
+    static var path: String? {
+        preferredPath(current: Bundle.main.executableURL?.resolvingSymlinksInPath().path,
+                      installedExists: exists(installedAppExecutable))
+    }
+
+    static func preferredPath(current: String?, installedExists: Bool) -> String? {
+        if let current, current.hasPrefix("/Applications/") { return current }
+        if installedExists { return installedAppExecutable }
+        return current
+    }
+
+    static func exists(_ path: String) -> Bool {
+        FileManager.default.isExecutableFile(atPath: path)
+    }
+
+    /// Extracts the executable from `'/path/StillOn' --hook …` or
+    /// `/path/StillOn --hook …`.
+    static func executable(inCommand command: String) -> String {
+        let trimmed = command.trimmingCharacters(in: .whitespaces)
+        if trimmed.hasPrefix("'") {
+            let rest = trimmed.dropFirst()
+            return String(rest.prefix { $0 != "'" })
+        }
+        if let range = trimmed.range(of: " --hook ") {
+            return String(trimmed[..<range.lowerBound])
+        }
+        return trimmed
+    }
+}
+
 enum HookInstallation {
     static func isInstalled(_ provider: AgentProviderID) -> Bool {
         switch provider {
@@ -283,5 +371,32 @@ enum HookInstallation {
         case .opencode: OpenCodePluginInstaller.isInstalled()
         default: false
         }
+    }
+
+    static func needsRepair(_ provider: AgentProviderID) -> Bool {
+        switch provider {
+        case .claudeCode: ClaudeHookInstaller.needsRepair()
+        case .codex: CodexNotifyInstaller.needsRepair()
+        default: false
+        }
+    }
+
+    /// Rewrites hooks the user installed earlier whose binary no longer
+    /// exists. Only StillOn's own entries are touched. Returns what was fixed.
+    @discardableResult
+    static func repairBrokenHooks() -> [AgentProviderID] {
+        var repaired: [AgentProviderID] = []
+        if ClaudeHookInstaller.needsRepair(), (try? ClaudeHookInstaller.install()) != nil,
+           ClaudeHookInstaller.isInstalled() {
+            repaired.append(.claudeCode)
+        }
+        if CodexNotifyInstaller.needsRepair(), (try? CodexNotifyInstaller.install()) == true,
+           CodexNotifyInstaller.isInstalled() {
+            repaired.append(.codex)
+        }
+        for provider in repaired {
+            Log.hooks.notice("repaired \(provider.key, privacy: .public) hook with a missing binary")
+        }
+        return repaired
     }
 }
