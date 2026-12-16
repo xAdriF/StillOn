@@ -25,6 +25,8 @@ final class SettingsStore {
         static let installedHooks = "agents.installedHooks"
         static let lastSeenVersion = "general.lastSeenVersion"
         static let language = "general.language"
+        static let stopWhenAgentsFinish = "automation.stopWhenAgentsFinish"
+        static let agentFinishGraceMinutes = "automation.agentFinishGraceMinutes"
     }
 
     private let defaults: UserDefaults
@@ -44,7 +46,9 @@ final class SettingsStore {
             Keys.menuBarStyle: MenuBarIconStyle.brand.rawValue,
             Keys.showActivity: true,
             Keys.closedLidConsent: false,
-            Keys.onboardingCompleted: false
+            Keys.onboardingCompleted: false,
+            Keys.stopWhenAgentsFinish: false,
+            Keys.agentFinishGraceMinutes: 5
         ])
     }
 
@@ -87,6 +91,18 @@ final class SettingsStore {
     var timerDeadline: Date? {
         get { defaults.object(forKey: Keys.timerDeadline) as? Date }
         set { defaults.set(newValue, forKey: Keys.timerDeadline) }
+    }
+
+    /// Opt-in: end protection once every agent that was working has been
+    /// quiet for `agentFinishGraceMinutes`.
+    var stopWhenAgentsFinish: Bool {
+        get { defaults.bool(forKey: Keys.stopWhenAgentsFinish) }
+        set { defaults.set(newValue, forKey: Keys.stopWhenAgentsFinish) }
+    }
+
+    var agentFinishGraceMinutes: Int {
+        get { min(max(defaults.integer(forKey: Keys.agentFinishGraceMinutes), 1), 60) }
+        set { defaults.set(min(max(newValue, 1), 60), forKey: Keys.agentFinishGraceMinutes) }
     }
 
     // MARK: Power
@@ -198,7 +214,8 @@ final class SettingsStore {
                     Keys.requirePowerAdapter, Keys.batteryFloor, Keys.maxProtectionMinutes,
                     Keys.notificationsEnabled, Keys.launchAtLogin, Keys.enabledProviders,
                     Keys.customAgents, Keys.appearance, Keys.menuBarStyle, Keys.showActivity,
-                    Keys.closedLidConsent, Keys.installedHooks, Keys.lastSeenVersion] {
+                    Keys.closedLidConsent, Keys.installedHooks, Keys.lastSeenVersion,
+                    Keys.stopWhenAgentsFinish, Keys.agentFinishGraceMinutes] {
             defaults.removeObject(forKey: key)
         }
     }

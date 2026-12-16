@@ -3,12 +3,13 @@ import AppKit
 /// Entry point. `@main` keeps startup on the main actor without any unsafe
 /// executor assumptions.
 ///
-/// StillOn also exposes one command-line entry point used by agent hooks:
+/// StillOn also has command-line entry points. Agent hooks use
 ///
 ///     StillOn --hook claude PreToolUse
 ///
-/// That path never starts AppKit, never shows UI and always exits 0 so an agent
-/// is never blocked by its own telemetry hook.
+/// which never starts AppKit, never shows UI and always exits 0 so an agent is
+/// never blocked by its own telemetry hook. `--on [duration]`, `--off` and
+/// `--status` control the running app (see `CLIControl`).
 @main
 enum StillOnMain {
     @MainActor
@@ -23,6 +24,10 @@ enum StillOnMain {
 
         if CommandLine.arguments.contains("--setup") {
             exit(CLISetup.run(arguments: CommandLine.arguments))
+        }
+
+        if CLIControl.isControlInvocation(CommandLine.arguments) {
+            exit(CLIControl.run(arguments: CommandLine.arguments))
         }
 
         #if DEBUG

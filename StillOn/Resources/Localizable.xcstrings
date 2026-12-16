@@ -309,6 +309,26 @@
         }
       }
     },
+    "Allow Mac to Sleep": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir que el Mac repose"
+          }
+        }
+      }
+    },
+    "Allow Sleep": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir reposo"
+          }
+        }
+      }
+    },
     "Allow protection on battery": {
       "localizations": {
         "es": {
@@ -910,6 +930,16 @@
         }
       }
     },
+    "Could not launch StillOn.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo abrir StillOn."
+          }
+        }
+      }
+    },
     "Critical thermal pressure. Protection blocked.": {
       "localizations": {
         "es": {
@@ -1373,6 +1403,26 @@
         }
       }
     },
+    "Invalid duration “%@”. Use minutes (90, 90m), hours (2h) or both (1h30m), up to 24 h.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duración no válida: “%@”. Usa minutos (90, 90m), horas (2h) o ambos (1h30m), hasta 24 h."
+          }
+        }
+      }
+    },
+    "Is StillOn On?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Está StillOn activado?"
+          }
+        }
+      }
+    },
     "It appears here while it runs.": {
       "localizations": {
         "es": {
@@ -1389,6 +1439,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mantener el Mac despierto"
+          }
+        }
+      }
+    },
+    "Keep Mac awake for ${minutes} minutes": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantener el Mac despierto durante ${minutes} minutos"
           }
         }
       }
@@ -1429,6 +1489,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Abrir al iniciar sesión"
+          }
+        }
+      }
+    },
+    "Leave empty to stay on until you turn it off.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déjalo vacío para que siga activo hasta que lo apagues."
           }
         }
       }
@@ -1630,6 +1700,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nivel mínimo de batería"
+          }
+        }
+      }
+    },
+    "Minutes": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minutos"
           }
         }
       }
@@ -1855,6 +1935,26 @@
         }
       }
     },
+    "Off. StillOn is not running.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagado. StillOn no está abierto."
+          }
+        }
+      }
+    },
+    "Off. This Mac sleeps normally.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagado. Este Mac reposa con normalidad."
+          }
+        }
+      }
+    },
     "Off. Use the main switch to protect manually.": {
       "localizations": {
         "es": {
@@ -1891,6 +1991,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Con batería, la protección consume más."
+          }
+        }
+      }
+    },
+    "On. Idle sleep is blocked; closing the lid will still sleep this Mac.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activado. El reposo por inactividad está bloqueado; si cierras la tapa, el Mac se dormirá igualmente."
+          }
+        }
+      }
+    },
+    "On. This Mac stays awake, even with the lid closed.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activado. Este Mac sigue despierto, incluso con la tapa cerrada."
+          }
+        }
+      }
+    },
+    "Once every agent that was working stops, StillOn waits a few minutes and restores normal sleep. Agents never turn protection on.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando todos los agentes que estaban trabajando paran, StillOn espera unos minutos y restaura el reposo normal. Los agentes nunca activan la protección."
           }
         }
       }
@@ -2485,6 +2615,16 @@
         }
       }
     },
+    "Returns whether StillOn is keeping this Mac awake.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indica si StillOn mantiene este Mac despierto."
+          }
+        }
+      }
+    },
     "Running": {
       "localizations": {
         "es": {
@@ -2719,6 +2859,16 @@
         }
       }
     },
+    "StillOn Status": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estado de StillOn"
+          }
+        }
+      }
+    },
     "StillOn can hold the system's SleepDisabled power setting for you and restore it when the task ends.": {
       "localizations": {
         "es": {
@@ -2769,6 +2919,16 @@
         }
       }
     },
+    "StillOn did not answer. Is it running, and is this the same copy of the app?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StillOn no ha respondido. ¿Está abierto, y es la misma copia de la app?"
+          }
+        }
+      }
+    },
     "StillOn follows the system by default and adapts to Light and Dark Mode.": {
       "localizations": {
         "es": {
@@ -2815,6 +2975,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "StillOn está creada íntegramente con frameworks de Apple: SwiftUI, AppKit, IOKit, ServiceManagement y UserNotifications. Los SF Symbols los proporciona Apple bajo su licencia. No incluye código de terceros."
+          }
+        }
+      }
+    },
+    "StillOn is still starting. Try again in a moment.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StillOn todavía se está iniciando. Vuelve a intentarlo en un momento."
           }
         }
       }
@@ -3190,6 +3360,16 @@
         }
       }
     },
+    "Timer ends at %@.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El temporizador termina a las %@."
+          }
+        }
+      }
+    },
     "Timer finished": {
       "localizations": {
         "es": {
@@ -3240,6 +3420,16 @@
         }
       }
     },
+    "Turn off when my agents finish": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagar cuando terminen mis agentes"
+          }
+        }
+      }
+    },
     "Turn on integrations in Settings ▸ Agents.": {
       "localizations": {
         "es": {
@@ -3276,6 +3466,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Activa la protección mientras un agente compatible ejecuta una tarea."
+          }
+        }
+      }
+    },
+    "Turns StillOn off and restores normal sleep.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactiva StillOn y restaura el reposo normal."
+          }
+        }
+      }
+    },
+    "Turns StillOn on, until you turn it off or for the minutes you choose.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activa StillOn hasta que lo apagues o durante los minutos que elijas."
+          }
+        }
+      }
+    },
+    "Turns off %lld min after your agents finish.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se apaga %lld min después de que terminen tus agentes."
           }
         }
       }
@@ -3330,6 +3550,16 @@
         }
       }
     },
+    "Wait before turning off": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperar antes de apagar"
+          }
+        }
+      }
+    },
     "Waiting": {
       "localizations": {
         "es": {
@@ -3360,12 +3590,32 @@
         }
       }
     },
+    "When agents finish": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando terminen los agentes"
+          }
+        }
+      }
+    },
     "Working…": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Trabajando…"
+          }
+        }
+      }
+    },
+    "Works best with hooks installed: they report exactly when a task ends. Without them, StillOn estimates from CPU activity.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funciona mejor con los hooks instalados: indican exactamente cuándo termina una tarea. Sin ellos, StillOn lo estima por el uso de CPU."
           }
         }
       }
@@ -3446,6 +3696,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tu Mac permanece despierto con la tapa cerrada."
+          }
+        }
+      }
+    },
+    "Your agents finished": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus agentes han terminado"
+          }
+        }
+      }
+    },
+    "Your agents finished. Turning off at %@.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus agentes han terminado. Se apagará a las %@."
           }
         }
       }

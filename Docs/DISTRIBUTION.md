@@ -139,7 +139,7 @@ the user is removing the tool that owns that setting.
 
 ## Checklist for a release
 
-- [ ] `xcodebuild … test` — 71/71 passing.
+- [ ] `xcodebuild … test` — 80/80 passing.
 - [ ] Universal Release build (`lipo -info` shows `x86_64 arm64`).
 - [ ] `--diagnostics` shows a team-signed status.
 - [ ] Install the helper on a clean Mac; approve the background item.

@@ -14,6 +14,9 @@ final class AgentMonitor {
     private var scanTask: Task<Void, Never>?
     private var housekeepingTask: Task<Void, Never>?
     private var isForeground = false
+    /// Scans in the background too, slowly, while something depends on knowing
+    /// when the agents finish (see `AgentFinishWatcher`).
+    private var isBackgroundWatching = false
     private var previousCPU: [Int32: (date: Date, cpu: UInt64)] = [:]
     /// Exponential moving average per PID, so a single scheduling spike does not
     /// count as work.
@@ -52,6 +55,7 @@ final class AgentMonitor {
     }
 
     func stop() {
+        isBackgroundWatching = false
         scanTask?.cancel()
         scanTask = nil
         housekeepingTask?.cancel()
@@ -70,15 +74,41 @@ final class AgentMonitor {
 
         if active {
             refreshInstallations(force: true)
-            scanTask = Task { [weak self] in
-                while !Task.isCancelled {
-                    await self?.scan()
-                    await self?.waitForNextScan()
-                }
-            }
+            startScanLoop(interval: 2_500_000_000)
             Task { [weak self] in await self?.scan() }
+        } else if isBackgroundWatching {
+            startScanLoop(interval: Self.backgroundScanInterval)
         } else {
             startHousekeeping()
+        }
+    }
+
+    /// Fifteen seconds is plenty to notice that an agent stopped, and cheap
+    /// enough to run for hours with the popover closed.
+    static let backgroundScanInterval: UInt64 = 15_000_000_000
+
+    /// Keeps scanning with the popover closed. Idempotent.
+    func setBackgroundWatch(_ active: Bool) {
+        guard active != isBackgroundWatching else { return }
+        isBackgroundWatching = active
+        guard !isForeground else { return }
+        scanTask?.cancel()
+        scanTask = nil
+        housekeepingTask?.cancel()
+        housekeepingTask = nil
+        if active {
+            startScanLoop(interval: Self.backgroundScanInterval)
+        } else {
+            startHousekeeping()
+        }
+    }
+
+    private func startScanLoop(interval: UInt64) {
+        scanTask = Task { [weak self] in
+            while !Task.isCancelled {
+                await self?.scan()
+                try? await Task.sleep(nanoseconds: interval)
+            }
         }
     }
 
@@ -191,11 +221,6 @@ final class AgentMonitor {
             summaries = sorted
         }
         lastScan = now
-    }
-
-    /// The popover is small; 2.5 s is responsive without measurable cost.
-    private func waitForNextScan() async {
-        try? await Task.sleep(nanoseconds: 2_500_000_000)
     }
 
     private static func isUIVisibleEqual(_ lhs: [AgentSummary], _ rhs: [AgentSummary]) -> Bool {

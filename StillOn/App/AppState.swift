@@ -67,7 +67,8 @@ final class AppState {
                                             powerManager: powerManager,
                                             safety: safety,
                                             notifications: notifications,
-                                            diagnostics: diagnostics)
+                                            diagnostics: diagnostics,
+                                            monitor: monitor)
         self.isShowingOnboarding = !settings.hasCompletedOnboarding
     }
 
@@ -353,6 +354,13 @@ final class AppState {
     /// already shown in that row, so it is not repeated here.
     var protectionNote: String? {
         guard powerManager.snapshot.isProtecting else { return nil }
+        if let end = automation.agentFinishDeadline {
+            let time = end.formatted(date: .omitted, time: .shortened)
+            return String(localized: "Your agents finished. Turning off at \(time).")
+        }
+        if automation.isWatchingAgents {
+            return String(localized: "Turns off \(settings.agentFinishGraceMinutes) min after your agents finish.")
+        }
         if powerManager.snapshot.autoReleaseAt != nil { return nil }
         if settings.maxProtectionMinutes > 0 {
             return String(localized: "Maximum session \(settings.maxProtectionMinutes) min.")

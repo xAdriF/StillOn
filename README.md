@@ -35,11 +35,13 @@ Requires **macOS 14 Sonoma** or later (Apple silicon or Intel).
 - **Shows the agent that is working right now** — Claude Code, Codex CLI, Gemini CLI, OpenCode, GitHub Copilot CLI, Cursor CLI, Aider, Qwen Code, Amazon Q, Goose, Amp, Crush, Factory Droid, or any custom CLI. Idle and closed agents stay out of the way.
 - **Protects on demand** — one switch blocks idle sleep with a standard IOKit assertion and, when you install the one-time helper, holds the documented closed-lid setting so closing the lid does not suspend the machine.
 - **Timers** — 15 minutes to 24 hours, or no limit, with a live countdown.
+- **Turns off when your agents finish (optional)** — once every agent that was working stops, StillOn waits a few minutes and restores normal sleep. Off by default; agents never turn protection on.
+- **Shortcuts and the terminal** — Shortcuts actions (*Keep Mac Awake*, *Allow Mac to Sleep*, *Is StillOn On?*) and `StillOn --on 2h`, `--off`, `--status`.
 - **Verifies instead of assuming** — the `Active` state appears only after StillOn reads the power state back from the system. If only idle sleep can be prevented, the app says **Limited Support**, not “Active”.
 - **Restores everything** — every change is journaled before it is applied. Protection is released when the task ends, when the app quits, when the battery reaches your floor, when macOS reports critical thermal pressure, or when the helper notices the app has disappeared.
 - **Speaks your language** — English and Spanish, following the system by default, with a switch in **Settings ▸ General**.
 - **Is invisible** — no Dock icon or taskbar button, no window at launch, no account, no network code, no telemetry.
-- **Stays idle** — with the popover closed there is no process scanning, no safety loop, and no battery polling. Measured at **0.0 % CPU** and **38 MB** resident; views are built on demand when you open it (~60 ms).
+- **Stays idle** — with the popover closed there is no process scanning, no safety loop, and no battery polling (unless *Turn off when my agents finish* is on, which checks every 15 seconds while protection is on). Measured at **0.0 % CPU** and **38 MB** resident; views are built on demand when you open it (~60 ms).
 
 ## What it deliberately does not do
 
@@ -100,7 +102,7 @@ The macOS product is a single `StillOn.app`. Copy it to `/Applications` for norm
 4. To survive a closed lid, open **Settings ▸ Power ▸ Install closed-lid support** once and approve the administrator prompt.
 5. Close the lid. Protection stays until you turn it off, the timer ends, or a safety limit (battery floor, thermal pressure, maximum session) stops it.
 
-The popover shows only the agent executing a task at that moment, with its state and duration, or a quiet “no agent is working” row. Agents **never start or stop protection automatically**.
+The popover shows only the agent executing a task at that moment, with its state and duration, or a quiet “no agent is working” row. Agents **never start protection**. If you turn on **Settings ▸ Agents ▸ Turn off when my agents finish**, protection ends a few minutes (1–30, your choice) after every agent that was working has stopped. It only arms after it has seen an agent work, so turning protection on before starting a task is safe.
 
 ## How closed-lid protection works
 
@@ -152,7 +154,7 @@ StillOn/                  native macOS app (SwiftUI + AppKit)
 ├── Resources/        asset catalog + Localizable.xcstrings (ES/EN)
 └── Design/brand/     original artwork (icon, wordmark, menu bar symbol)
 StillOnHelper/        privileged LaunchDaemon (XPC, one allow-listed setting)
-StillOnTests/         71 macOS unit tests
+StillOnTests/         80 macOS unit tests
 ```
 
 The `Active` state is a consequence of verified mechanisms, never an intention. Details in [Architecture](Docs/ARCHITECTURE.md).
@@ -161,7 +163,7 @@ The `Active` state is a consequence of verified mechanisms, never an intention. 
 
 ```bash
 xcodebuild -scheme StillOn -destination 'platform=macOS' test
-# Executed 71 tests, with 0 failures
+# Executed 80 tests, with 0 failures
 ```
 
 Covered: safety policy, agent state resolver, process classification, `pmset` parsing, hook event mapping, `settings.json` merge/uninstall semantics, settings persistence, duration formatting, and capability semantics.
@@ -191,7 +193,7 @@ Verified by running the app and inspecting the system:
 - The privileged helper was installed and verified end-to-end: `--setup closed-lid` applied `SleepDisabled=1`, confirmed it through `pmset -g`, then restored `0`.
 - Rapid toggling is serialized: a burst of 50+ on/off requests ends in the last requested state with no stuck operation.
 - The hook entry point writes only `{agent, event, session, timestamp}`; a test prompt containing `TOP-SECRET-PROMPT` produced a file that did not contain that string.
-- 71 unit tests pass, stable across repeated runs.
+- 80 unit tests pass, stable across repeated runs.
 - The app quits cleanly, releases its assertion, and restores the sleep setting.
 - Both languages render correctly, including the generated light-on-dark wordmark.
 - The icon and wordmark are processed into the macOS icon grid by `Tools/make_logo_assets.swift`; the menu bar glyph is a monochrome template derived from the same infinity mark.
@@ -225,6 +227,28 @@ Prints the macOS version, `SleepDisabled`, helper state, journal, lid state, det
 
 # everything
 /Applications/StillOn.app/Contents/MacOS/StillOn --setup all
+```
+
+### Control from the terminal and Shortcuts
+
+```bash
+# keep this Mac awake until --off (launches StillOn in the background if needed)
+/Applications/StillOn.app/Contents/MacOS/StillOn --on
+
+# for a set time: 90, 90m, 2h or 1h30m (up to 24 h)
+/Applications/StillOn.app/Contents/MacOS/StillOn --on 2h
+
+# restore normal sleep
+/Applications/StillOn.app/Contents/MacOS/StillOn --off
+
+# exit status 0 when on, 1 when off, 2 on an error
+/Applications/StillOn.app/Contents/MacOS/StillOn --status
+```
+
+The same switch goes through the same safety limits as the popover. In the Shortcuts app, search for StillOn to find *Keep Mac Awake* (with optional minutes), *Allow Mac to Sleep* and *Is StillOn On?*. A handy alias:
+
+```bash
+alias stillon=/Applications/StillOn.app/Contents/MacOS/StillOn
 ```
 
 ## Troubleshooting

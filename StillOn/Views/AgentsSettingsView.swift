@@ -17,6 +17,40 @@ struct AgentsSettingsView: View {
     var body: some View {
         SettingsPane(title: "Agents",
                      subtitle: "StillOn only observes process names, CPU counters and — when you install them — hook events. It never reads prompts, code or transcripts.") {
+            SettingsGroup(title: "When agents finish") {
+                SettingsToggleRow(
+                    title: "Turn off when my agents finish",
+                    subtitle: "Once every agent that was working stops, StillOn waits a few minutes and restores normal sleep. Agents never turn protection on.",
+                    isOn: Binding(
+                        get: { settings.stopWhenAgentsFinish },
+                        set: { newValue in
+                            settings.stopWhenAgentsFinish = newValue
+                            Task { await app.automation.settingsDidChange() }
+                        }
+                    )
+                )
+                Divider().opacity(0.5)
+                HStack {
+                    Text("Wait before turning off".stillonLocalized).font(.stillonRow)
+                    Spacer()
+                    Picker("", selection: Binding(
+                        get: { settings.agentFinishGraceMinutes },
+                        set: { settings.agentFinishGraceMinutes = $0 }
+                    )) {
+                        ForEach([1, 2, 5, 10, 15, 30], id: \.self) { minutes in
+                            Text(String(localized: "\(minutes) min")).tag(minutes)
+                        }
+                    }
+                    .labelsHidden()
+                    .frame(width: 100)
+                    .disabled(!settings.stopWhenAgentsFinish)
+                }
+                Text("Works best with hooks installed: they report exactly when a task ends. Without them, StillOn estimates from CPU activity.".stillonLocalized)
+                    .font(.stillonCaption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             SettingsGroup(title: "Integrations") {
                 ForEach(Array(ProviderRegistry.builtins.enumerated()), id: \.element.id) { index, descriptor in
                     let summary = app.monitor.summaries.first { $0.descriptor.id == descriptor.id }

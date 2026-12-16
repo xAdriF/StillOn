@@ -1,0 +1,66 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Is ${applicationName} on": {
+      "localizations": {
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "¿Está ${applicationName} activado?"
+            ]
+          }
+        }
+      }
+    },
+    "Keep my Mac awake with ${applicationName}": {
+      "localizations": {
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Mantén mi Mac despierto con ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Let my Mac sleep with ${applicationName}": {
+      "localizations": {
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Deja que mi Mac repose con ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Turn off ${applicationName}": {
+      "localizations": {
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Desactiva ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Turn on ${applicationName}": {
+      "localizations": {
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Activa ${applicationName}"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

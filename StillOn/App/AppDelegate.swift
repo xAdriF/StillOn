@@ -27,6 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         status.startObserving()
 
         registerWorkspaceObservers(for: state)
+        StillOnControl.shared.attach(state)
 
         Task { @MainActor in
             await state.bootstrap()

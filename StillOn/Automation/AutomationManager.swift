@@ -1,8 +1,8 @@
 import Foundation
 import Observation
 
-/// Owns manual protection and timers. Agents are observed for information only;
-/// nothing engages or releases protection automatically.
+/// Owns manual protection and timers. Agents never turn protection on. When the
+/// user opts in, protection ends a few minutes after their agents finish.
 @MainActor
 @Observable
 final class AutomationManager {
@@ -18,11 +18,17 @@ final class AutomationManager {
     /// popover surfaces this prominently so the switch never looks broken.
     private(set) var protectionBlockedReason: String?
 
+    /// When protection will end because the agents finished, if that countdown
+    /// is running. Shown in the popover.
+    private(set) var agentFinishDeadline: Date?
+
     private let settings: SettingsStore
     private let powerManager: PowerManager
     private let safety: SafetyManager
     private let notifications: NotificationService
     private let diagnostics: DiagnosticLog
+    private let monitor: AgentMonitor?
+    private var finishWatcher = AgentFinishWatcher()
 
     private var loopTask: Task<Void, Never>?
     private var pendingProtection: Bool?
@@ -34,12 +40,14 @@ final class AutomationManager {
          powerManager: PowerManager,
          safety: SafetyManager,
          notifications: NotificationService,
-         diagnostics: DiagnosticLog) {
+         diagnostics: DiagnosticLog,
+         monitor: AgentMonitor? = nil) {
         self.settings = settings
         self.powerManager = powerManager
         self.safety = safety
         self.notifications = notifications
         self.diagnostics = diagnostics
+        self.monitor = monitor
     }
 
     var isProtecting: Bool { powerManager.snapshot.isProtecting }
@@ -75,6 +83,11 @@ final class AutomationManager {
         powerManager.snapshot.isProtecting || timerDeadline != nil
     }
 
+    /// Whether the agents are being watched to end protection when they finish.
+    var isWatchingAgents: Bool {
+        settings.stopWhenAgentsFinish && powerManager.snapshot.isProtecting
+    }
+
     /// Starts the safety/timer loop only when there is something to watch, and
     /// stops it completely when protection is off.
     private func updateLoop() {
@@ -89,6 +102,17 @@ final class AutomationManager {
         } else {
             loopTask?.cancel()
             loopTask = nil
+        }
+        syncAgentWatch()
+    }
+
+    /// Scans agents in the background only while their end matters.
+    private func syncAgentWatch() {
+        let watching = isWatchingAgents
+        monitor?.setBackgroundWatch(watching)
+        if !watching {
+            finishWatcher.reset()
+            agentFinishDeadline = nil
         }
     }
 
@@ -141,6 +165,7 @@ final class AutomationManager {
                 return
             }
             protectionBlockedReason = nil
+            if !powerManager.snapshot.isProtecting { finishWatcher.reset() }
             await engage(allowAuthorization: settings.closedLidConsentGiven)
             // A timer without protection would show a misleading countdown.
             if !powerManager.snapshot.isProtecting { clearTimer() }
@@ -157,9 +182,11 @@ final class AutomationManager {
 
     // MARK: - Timer
 
-    func startTimer(minutes: Int) async {
+    /// `remember` keeps the length as the popover's default; Shortcuts and the
+    /// terminal pass false so they never change what the popover offers.
+    func startTimer(minutes: Int, remember: Bool = true) async {
         let minutes = min(max(minutes, 1), 1_440)
-        settings.timerMinutes = minutes
+        if remember { settings.timerMinutes = minutes }
         let deadline = Date().addingTimeInterval(TimeInterval(minutes * 60))
         timerDeadline = deadline
         settings.timerDeadline = deadline
@@ -237,7 +264,12 @@ final class AutomationManager {
             return
         }
 
-        guard let deadline = timerDeadline else { return }
+        if await endIfAgentsFinished() { return }
+
+        guard let deadline = timerDeadline else {
+            syncAgentWatch()
+            return
+        }
         if Date() >= deadline {
             clearTimer()
             await powerManager.disengage(reason: "timer finished")
@@ -250,6 +282,29 @@ final class AutomationManager {
             powerManager.setAutoReleaseDeadline(deadline)
         }
         updateLoop()
+    }
+
+    /// Ends protection once every agent has been quiet for the grace period.
+    /// Returns true if it did.
+    private func endIfAgentsFinished() async -> Bool {
+        syncAgentWatch()
+        guard isWatchingAgents, let monitor else { return false }
+        let grace = TimeInterval(settings.agentFinishGraceMinutes * 60)
+        let shouldEnd = finishWatcher.update(busy: monitor.hasBusyAgent, now: Date(), grace: grace)
+        let deadline = finishWatcher.deadline(grace: grace)
+        if agentFinishDeadline != deadline { agentFinishDeadline = deadline }
+        guard shouldEnd else { return false }
+
+        diagnostics.info("Automation", "Agents finished; ending protection")
+        clearTimer()
+        await powerManager.disengage(reason: "agents finished")
+        notifyOnce(.inactive, title: String(localized: "Your agents finished"),
+                   body: String(localized: "Normal sleep settings restored."))
+        requestedProtection = nil
+        engagedSince = nil
+        lastEvaluation = "Agents finished"
+        updateLoop()
+        return true
     }
 
     // MARK: - Engagement

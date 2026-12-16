@@ -23,6 +23,10 @@ First public release.
   for exact task boundaries. Hooks whose StillOn binary was moved or deleted
   are repaired automatically at launch, and they prefer the copy installed in
   /Applications.
+- Optional *Turn off when my agents finish*: protection ends a few minutes
+  after every agent that was working stops. Off by default.
+- Shortcuts actions (*Keep Mac Awake*, *Allow Mac to Sleep*, *Is StillOn On?*)
+  and terminal commands `--on [duration]`, `--off` and `--status`.
 - Arrowless menu bar popover that accepts keyboard input and closes on Escape.
 - A clear banner when a safety limit blocks protection, with the one action
   that unblocks it.

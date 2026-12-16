@@ -17,7 +17,7 @@ xcodebuild -scheme StillOn -destination 'platform=macOS' test
 Current result on macOS 26.6.2 / Xcode 26.0.1:
 
 ```
-Executed 71 tests, with 0 failures
+Executed 80 tests, with 0 failures
 ```
 
 | Suite | Covers |

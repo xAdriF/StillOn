@@ -491,6 +491,62 @@ ES = {
     "The Mac is too hot": "El Mac está demasiado caliente",
     "Let the Mac cool down, then try again.": "Deja que el Mac se enfríe y vuelve a intentarlo.",
     "Open power settings": "Abrir ajustes de energía",
+    "Invalid duration “%@”. Use minutes (90, 90m), hours (2h) or both (1h30m), up to 24 h.":
+        "Duración no válida: “%@”. Usa minutos (90, 90m), horas (2h) o ambos (1h30m), hasta 24 h.",
+    "Off. StillOn is not running.":
+        "Apagado. StillOn no está abierto.",
+    "Could not launch StillOn.":
+        "No se pudo abrir StillOn.",
+    "StillOn did not answer. Is it running, and is this the same copy of the app?":
+        "StillOn no ha respondido. ¿Está abierto, y es la misma copia de la app?",
+    "Your agents finished":
+        "Tus agentes han terminado",
+    "Your agents finished. Turning off at %@.":
+        "Tus agentes han terminado. Se apagará a las %@.",
+    "Turns off %lld min after your agents finish.":
+        "Se apaga %lld min después de que terminen tus agentes.",
+    "When agents finish":
+        "Cuando terminen los agentes",
+    "Turn off when my agents finish":
+        "Apagar cuando terminen mis agentes",
+    "Once every agent that was working stops, StillOn waits a few minutes and restores normal sleep. Agents never turn protection on.":
+        "Cuando todos los agentes que estaban trabajando paran, StillOn espera unos minutos y restaura el reposo normal. Los agentes nunca activan la protección.",
+    "Wait before turning off":
+        "Esperar antes de apagar",
+    "Works best with hooks installed: they report exactly when a task ends. Without them, StillOn estimates from CPU activity.":
+        "Funciona mejor con los hooks instalados: indican exactamente cuándo termina una tarea. Sin ellos, StillOn lo estima por el uso de CPU.",
+    "StillOn is still starting. Try again in a moment.":
+        "StillOn todavía se está iniciando. Vuelve a intentarlo en un momento.",
+    "Off. This Mac sleeps normally.":
+        "Apagado. Este Mac reposa con normalidad.",
+    "On. This Mac stays awake, even with the lid closed.":
+        "Activado. Este Mac sigue despierto, incluso con la tapa cerrada.",
+    "On. Idle sleep is blocked; closing the lid will still sleep this Mac.":
+        "Activado. El reposo por inactividad está bloqueado; si cierras la tapa, el Mac se dormirá igualmente.",
+    "Timer ends at %@.":
+        "El temporizador termina a las %@.",
+    "Keep Mac Awake":
+        "Mantener el Mac despierto",
+    "Turns StillOn on, until you turn it off or for the minutes you choose.":
+        "Activa StillOn hasta que lo apagues o durante los minutos que elijas.",
+    "Minutes":
+        "Minutos",
+    "Leave empty to stay on until you turn it off.":
+        "Déjalo vacío para que siga activo hasta que lo apagues.",
+    "Keep Mac awake for ${minutes} minutes":
+        "Mantener el Mac despierto durante ${minutes} minutos",
+    "Allow Mac to Sleep":
+        "Permitir que el Mac repose",
+    "Turns StillOn off and restores normal sleep.":
+        "Desactiva StillOn y restaura el reposo normal.",
+    "Is StillOn On?":
+        "¿Está StillOn activado?",
+    "Returns whether StillOn is keeping this Mac awake.":
+        "Indica si StillOn mantiene este Mac despierto.",
+    "Allow Sleep":
+        "Permitir reposo",
+    "StillOn Status":
+        "Estado de StillOn",
 
 }
 

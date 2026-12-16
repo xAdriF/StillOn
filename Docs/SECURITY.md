@@ -87,6 +87,16 @@ development.
   client reconnects within 90 s.
 - Uninstall removes the daemon, the binary, the runtime state and restores sleep.
 
+## Shortcuts and terminal control
+
+`StillOn --on/--off/--status` reach the running app through a local
+distributed notification; Shortcuts actions run inside the app. Any process of
+the logged-in user can post that notification, just as it could click the
+menu bar item or run `pmset`. What it can ask for is limited to on, off and
+status, through the same safety limits as the switch. It cannot install the
+helper or trigger an administrator prompt the user has not already agreed to,
+and nothing crosses the network.
+
 ## No private APIs, no kernel extensions
 
 The app uses only public frameworks: IOKit power assertions, IOPS power sources,
