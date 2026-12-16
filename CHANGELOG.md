@@ -39,6 +39,9 @@ First public release.
 
 ### Fixed
 
+- Settings switches now redraw when clicked.
+- "Turn off when my agents finish" also counts hook-reported tasks that start and
+  end between two checks.
 - Turning protection off after the Mac woke up, or after relaunching with a
   timer running, now restores the original sleep setting instead of leaving
   sleep disabled.

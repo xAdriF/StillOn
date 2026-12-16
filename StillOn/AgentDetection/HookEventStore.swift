@@ -101,6 +101,12 @@ enum HookEventMapping {
         }
     }
 
+    /// Events that prove an agent did some work. Opening or closing a session,
+    /// or an idle reminder, proves nothing.
+    static func indicatesWork(_ event: String) -> Bool {
+        !["SessionStart", "SessionEnd", "Notification"].contains(event)
+    }
+
     /// Events that mark the beginning of a unit of work (used for durations).
     static func startsWork(_ event: String) -> Bool {
         ["SessionStart", "UserPromptSubmit"].contains(event)

@@ -228,7 +228,7 @@ Or from the terminal:
 ```bash
 Tools/build.sh release           # universal Release build
 Tools/package.sh                 # DMG + ZIP in dist/
-xcodebuild -scheme StillOn -destination 'platform=macOS' test   # 80 tests
+xcodebuild -scheme StillOn -destination 'platform=macOS' test   # 84 tests
 ```
 
 Builds go to `build.noindex/` so Launchpad never shows them as extra copies. Signing, notarization and releases are covered in [Distribution](Docs/DISTRIBUTION.md). Requires Xcode 16+.
@@ -254,7 +254,7 @@ StillOn/                  native macOS app (SwiftUI + AppKit)
 ├── Diagnostics/      in-memory log, CLI diagnostics and setup, debug tools
 └── Resources/        assets and translations (English, Spanish)
 StillOnHelper/        privileged LaunchDaemon (XPC, one allow-listed setting)
-StillOnTests/         80 unit tests
+StillOnTests/         84 unit tests
 ```
 
 The `Active` state is a consequence of verified mechanisms, never an intention. More in [Architecture](Docs/ARCHITECTURE.md).
@@ -281,7 +281,7 @@ $S --setup all              # everything
 <summary><b>Tests and verification on real hardware</b></summary>
 <br>
 
-The 80 unit tests cover the safety policy, agent state resolver, process classification, `pmset` parsing, hook events and installers, the agent-finish watcher, terminal command parsing, and settings.
+The 84 unit tests cover the safety policy, agent state resolver, process classification, `pmset` parsing, hook events and installers, the agent-finish watcher, terminal command parsing, and settings.
 
 The physical lid-close protocol and a heartbeat verifier are in [Testing](Docs/TESTING.md):
 

@@ -31,6 +31,20 @@ final class SettingsStore {
 
     private let defaults: UserDefaults
 
+    /// Every property is computed over `UserDefaults`, which Observation cannot
+    /// see. Reads go through this counter and writes bump it, so SwiftUI redraws.
+    private var revision = 0
+
+    private var observed: UserDefaults {
+        _ = revision
+        return defaults
+    }
+
+    private func write(_ value: Any?, forKey key: String) {
+        defaults.set(value, forKey: key)
+        revision += 1
+    }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         defaults.register(defaults: [
@@ -55,90 +69,90 @@ final class SettingsStore {
     // MARK: Onboarding & general
 
     var hasCompletedOnboarding: Bool {
-        get { defaults.bool(forKey: Keys.onboardingCompleted) }
-        set { defaults.set(newValue, forKey: Keys.onboardingCompleted) }
+        get { observed.bool(forKey: Keys.onboardingCompleted) }
+        set { write(newValue, forKey: Keys.onboardingCompleted) }
     }
 
     var appLanguage: AppLanguage {
-        get { AppLanguage(rawValue: defaults.string(forKey: Keys.language) ?? "") ?? .system }
-        set { defaults.set(newValue.rawValue, forKey: Keys.language) }
+        get { AppLanguage(rawValue: observed.string(forKey: Keys.language) ?? "") ?? .system }
+        set { write(newValue.rawValue, forKey: Keys.language) }
     }
 
     var lastSeenVersion: String? {
-        get { defaults.string(forKey: Keys.lastSeenVersion) }
-        set { defaults.set(newValue, forKey: Keys.lastSeenVersion) }
+        get { observed.string(forKey: Keys.lastSeenVersion) }
+        set { write(newValue, forKey: Keys.lastSeenVersion) }
     }
 
     var notificationsEnabled: Bool {
-        get { defaults.bool(forKey: Keys.notificationsEnabled) }
-        set { defaults.set(newValue, forKey: Keys.notificationsEnabled) }
+        get { observed.bool(forKey: Keys.notificationsEnabled) }
+        set { write(newValue, forKey: Keys.notificationsEnabled) }
     }
 
     var launchAtLogin: Bool {
-        get { defaults.bool(forKey: Keys.launchAtLogin) }
-        set { defaults.set(newValue, forKey: Keys.launchAtLogin) }
+        get { observed.bool(forKey: Keys.launchAtLogin) }
+        set { write(newValue, forKey: Keys.launchAtLogin) }
     }
 
     // MARK: Automation
 
     var timerMinutes: Int {
-        get { defaults.integer(forKey: Keys.timerMinutes) }
-        set { defaults.set(newValue, forKey: Keys.timerMinutes) }
+        get { observed.integer(forKey: Keys.timerMinutes) }
+        set { write(newValue, forKey: Keys.timerMinutes) }
     }
 
     /// Absolute end of the current timer session, persisted so a relaunch does
     /// not silently forget it.
     var timerDeadline: Date? {
-        get { defaults.object(forKey: Keys.timerDeadline) as? Date }
-        set { defaults.set(newValue, forKey: Keys.timerDeadline) }
+        get { observed.object(forKey: Keys.timerDeadline) as? Date }
+        set { write(newValue, forKey: Keys.timerDeadline) }
     }
 
     /// Opt-in: end protection once every agent that was working has been
     /// quiet for `agentFinishGraceMinutes`.
     var stopWhenAgentsFinish: Bool {
-        get { defaults.bool(forKey: Keys.stopWhenAgentsFinish) }
-        set { defaults.set(newValue, forKey: Keys.stopWhenAgentsFinish) }
+        get { observed.bool(forKey: Keys.stopWhenAgentsFinish) }
+        set { write(newValue, forKey: Keys.stopWhenAgentsFinish) }
     }
 
     var agentFinishGraceMinutes: Int {
-        get { min(max(defaults.integer(forKey: Keys.agentFinishGraceMinutes), 1), 60) }
-        set { defaults.set(min(max(newValue, 1), 60), forKey: Keys.agentFinishGraceMinutes) }
+        get { min(max(observed.integer(forKey: Keys.agentFinishGraceMinutes), 1), 60) }
+        set { write(min(max(newValue, 1), 60), forKey: Keys.agentFinishGraceMinutes) }
     }
 
     // MARK: Power
 
     var allowOnBattery: Bool {
-        get { defaults.bool(forKey: Keys.allowOnBattery) }
-        set { defaults.set(newValue, forKey: Keys.allowOnBattery) }
+        get { observed.bool(forKey: Keys.allowOnBattery) }
+        set { write(newValue, forKey: Keys.allowOnBattery) }
     }
 
     var requirePowerAdapter: Bool {
-        get { defaults.bool(forKey: Keys.requirePowerAdapter) }
-        set { defaults.set(newValue, forKey: Keys.requirePowerAdapter) }
+        get { observed.bool(forKey: Keys.requirePowerAdapter) }
+        set { write(newValue, forKey: Keys.requirePowerAdapter) }
     }
 
     var batteryFloor: Int {
-        get { defaults.integer(forKey: Keys.batteryFloor) }
-        set { defaults.set(newValue, forKey: Keys.batteryFloor) }
+        get { observed.integer(forKey: Keys.batteryFloor) }
+        set { write(newValue, forKey: Keys.batteryFloor) }
     }
 
     /// Hard ceiling for a single protection session. `0` means unlimited.
     var maxProtectionMinutes: Int {
-        get { defaults.integer(forKey: Keys.maxProtectionMinutes) }
-        set { defaults.set(newValue, forKey: Keys.maxProtectionMinutes) }
+        get { observed.integer(forKey: Keys.maxProtectionMinutes) }
+        set { write(newValue, forKey: Keys.maxProtectionMinutes) }
     }
 
     /// The user has seen and accepted the explanation of the privileged helper.
     var closedLidConsentGiven: Bool {
-        get { defaults.bool(forKey: Keys.closedLidConsent) }
-        set { defaults.set(newValue, forKey: Keys.closedLidConsent) }
+        get { observed.bool(forKey: Keys.closedLidConsent) }
+        set { write(newValue, forKey: Keys.closedLidConsent) }
     }
 
     // MARK: Agents
 
     var enabledProviderKeys: [String] {
-        get { defaults.stringArray(forKey: Keys.enabledProviders) ?? ProviderRegistry.builtins.map(\.key) }
-        set { defaults.set(newValue, forKey: Keys.enabledProviders) }
+        get { observed.stringArray(forKey: Keys.enabledProviders) ?? ProviderRegistry.builtins.map(\.key) }
+        set { write(newValue, forKey: Keys.enabledProviders) }
     }
 
     func isProviderEnabled(_ id: AgentProviderID) -> Bool {
@@ -157,17 +171,17 @@ final class SettingsStore {
 
     var customAgents: [CustomAgentDefinition] {
         get {
-            guard let data = defaults.data(forKey: Keys.customAgents) else { return [] }
+            guard let data = observed.data(forKey: Keys.customAgents) else { return [] }
             return (try? JSONDecoder().decode([CustomAgentDefinition].self, from: data)) ?? []
         }
         set {
-            defaults.set((try? JSONEncoder().encode(newValue)) ?? Data(), forKey: Keys.customAgents)
+            write((try? JSONEncoder().encode(newValue)) ?? Data(), forKey: Keys.customAgents)
         }
     }
 
     var installedHookKeys: [String] {
-        get { defaults.stringArray(forKey: Keys.installedHooks) ?? [] }
-        set { defaults.set(newValue, forKey: Keys.installedHooks) }
+        get { observed.stringArray(forKey: Keys.installedHooks) ?? [] }
+        set { write(newValue, forKey: Keys.installedHooks) }
     }
 
     func markHookInstalled(_ id: AgentProviderID, installed: Bool) {
@@ -184,18 +198,18 @@ final class SettingsStore {
     // MARK: Appearance
 
     var appearance: AppearanceMode {
-        get { AppearanceMode(rawValue: defaults.string(forKey: Keys.appearance) ?? "") ?? .system }
-        set { defaults.set(newValue.rawValue, forKey: Keys.appearance) }
+        get { AppearanceMode(rawValue: observed.string(forKey: Keys.appearance) ?? "") ?? .system }
+        set { write(newValue.rawValue, forKey: Keys.appearance) }
     }
 
     var menuBarStyle: MenuBarIconStyle {
-        get { MenuBarIconStyle(rawValue: defaults.string(forKey: Keys.menuBarStyle) ?? "") ?? .brand }
-        set { defaults.set(newValue.rawValue, forKey: Keys.menuBarStyle) }
+        get { MenuBarIconStyle(rawValue: observed.string(forKey: Keys.menuBarStyle) ?? "") ?? .brand }
+        set { write(newValue.rawValue, forKey: Keys.menuBarStyle) }
     }
 
     var showAgentActivity: Bool {
-        get { defaults.bool(forKey: Keys.showActivity) }
-        set { defaults.set(newValue, forKey: Keys.showActivity) }
+        get { observed.bool(forKey: Keys.showActivity) }
+        set { write(newValue, forKey: Keys.showActivity) }
     }
 
     // MARK: Reset
@@ -218,6 +232,7 @@ final class SettingsStore {
                     Keys.stopWhenAgentsFinish, Keys.agentFinishGraceMinutes] {
             defaults.removeObject(forKey: key)
         }
+        revision += 1
     }
 }
 

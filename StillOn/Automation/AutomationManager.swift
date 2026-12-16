@@ -290,7 +290,11 @@ final class AutomationManager {
         syncAgentWatch()
         guard isWatchingAgents, let monitor else { return false }
         let grace = TimeInterval(settings.agentFinishGraceMinutes * 60)
-        let shouldEnd = finishWatcher.update(busy: monitor.hasBusyAgent, now: Date(), grace: grace)
+        let shouldEnd = finishWatcher.update(busy: monitor.hasBusyAgent,
+                                             lastWork: monitor.lastWorkAt,
+                                             since: engagedSince,
+                                             now: Date(),
+                                             grace: grace)
         let deadline = finishWatcher.deadline(grace: grace)
         if agentFinishDeadline != deadline { agentFinishDeadline = deadline }
         guard shouldEnd else { return false }

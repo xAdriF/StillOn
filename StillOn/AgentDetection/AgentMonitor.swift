@@ -8,6 +8,9 @@ import Observation
 final class AgentMonitor {
     private(set) var summaries: [AgentSummary] = []
     private(set) var lastScan: Date?
+    /// When a hook last reported work. A task can start and end between two
+    /// scans, so it never shows up as busy.
+    private(set) var lastWorkAt: Date?
     private(set) var isScanning = false
 
     private var settings: SettingsStore?
@@ -279,6 +282,9 @@ final class AgentMonitor {
         for event in eventStore.drain() {
             guard let providerID = event.providerID,
                   let state = HookEventMapping.state(for: event.event, provider: providerID) else { continue }
+            if HookEventMapping.indicatesWork(event.event), settings?.isProviderEnabled(providerID) == true {
+                lastWorkAt = max(lastWorkAt ?? event.timestamp, event.timestamp)
+            }
             let key = "\(event.agent)|\(event.session)"
             if var existing = hookSessions[key] {
                 existing.state = state

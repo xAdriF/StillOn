@@ -44,4 +44,26 @@ final class AgentFinishWatcherTests: XCTestCase {
         XCTAssertFalse(watcher.sawBusyAgent)
         XCTAssertFalse(watcher.update(busy: false, now: at(1_000), grace: grace))
     }
+
+    func testATaskShorterThanTheScanStillCounts() {
+        var watcher = AgentFinishWatcher()
+        // Started and finished between two looks: never seen busy.
+        XCTAssertFalse(watcher.update(busy: false, lastWork: at(5), since: at(0), now: at(10), grace: grace))
+        XCTAssertFalse(watcher.update(busy: false, lastWork: at(5), since: at(0), now: at(12), grace: grace))
+        XCTAssertEqual(watcher.deadline(grace: grace), at(312))
+        XCTAssertTrue(watcher.update(busy: false, lastWork: at(5), since: at(0), now: at(312), grace: grace))
+    }
+
+    func testWorkFromBeforeTheSessionIsIgnored() {
+        var watcher = AgentFinishWatcher()
+        XCTAssertFalse(watcher.update(busy: false, lastWork: at(-60), since: at(0), now: at(10), grace: grace))
+        XCTAssertNil(watcher.deadline(grace: grace))
+    }
+
+    func testSessionEventsAreNotWork() {
+        XCTAssertFalse(HookEventMapping.indicatesWork("SessionStart"))
+        XCTAssertFalse(HookEventMapping.indicatesWork("Notification"))
+        XCTAssertTrue(HookEventMapping.indicatesWork("Stop"))
+        XCTAssertTrue(HookEventMapping.indicatesWork("agent-turn-complete"))
+    }
 }

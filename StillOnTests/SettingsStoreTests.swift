@@ -1,3 +1,4 @@
+import Observation
 import XCTest
 @testable import StillOn
 
@@ -14,6 +15,20 @@ final class SettingsStoreTests: XCTestCase {
     override func tearDown() async throws {
         defaults.removePersistentDomain(forName: suiteName)
         defaults = nil
+    }
+
+    /// Settings switches stayed visually unchanged because nothing told
+    /// SwiftUI that a stored value had been written.
+    func testWritingASettingNotifiesObservers() {
+        let store = SettingsStore(defaults: defaults)
+        let changed = expectation(description: "observer notified")
+        withObservationTracking {
+            _ = store.stopWhenAgentsFinish
+        } onChange: {
+            changed.fulfill()
+        }
+        store.stopWhenAgentsFinish.toggle()
+        wait(for: [changed], timeout: 1)
     }
 
     func testDefaultsAreSafe() {
