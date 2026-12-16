@@ -491,6 +491,18 @@ ES = {
     "The Mac is too hot": "El Mac está demasiado caliente",
     "Let the Mac cool down, then try again.": "Deja que el Mac se enfríe y vuelve a intentarlo.",
     "Open power settings": "Abrir ajustes de energía",
+    "Made by Adrián · v%@":
+        "Hecho por Adrián · v%@",
+    "Open the author’s GitHub profile":
+        "Abrir el perfil de GitHub del autor",
+    "Made by %@. Open GitHub profile":
+        "Hecho por %@. Abrir perfil de GitHub",
+    "By":
+        "Hecho por",
+    "GitHub profile":
+        "Perfil de GitHub",
+    "Source code":
+        "Código fuente",
     "Invalid duration “%@”. Use minutes (90, 90m), hours (2h) or both (1h30m), up to 24 h.":
         "Duración no válida: “%@”. Usa minutos (90, 90m), horas (2h) o ambos (1h30m), hasta 24 h.",
     "Off. StillOn is not running.":

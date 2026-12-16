@@ -38,6 +38,7 @@ enum DebugSnapshot {
         settings(PowerSettingsView(app: app), name: "settings-power.png", scheme: .dark)
         settings(AgentsSettingsView(app: app), name: "settings-agents.png", scheme: .light)
         settings(AppearanceSettingsView(app: app), name: "settings-appearance.png", scheme: .light)
+        settings(AboutSettingsView(app: app), name: "settings-about.png", scheme: .light)
         render(OnboardingView(app: app, onFinished: {})
                 .background(Color(nsColor: .windowBackgroundColor)),
                to: directory.appendingPathComponent("onboarding-1.png"), scheme: .light)

@@ -6,6 +6,7 @@ struct PopoverView: View {
     @Bindable var settings: SettingsStore
     let onOpenSettings: (SettingsTab) -> Void
     let onQuit: () -> Void
+    let onOpenLink: (URL) -> Void
 
     @State private var customTimerVisible = false
     @State private var customMinutes = "45"
@@ -13,11 +14,13 @@ struct PopoverView: View {
 
     init(app: AppState,
          onOpenSettings: @escaping (SettingsTab) -> Void,
-         onQuit: @escaping () -> Void) {
+         onQuit: @escaping () -> Void,
+         onOpenLink: @escaping (URL) -> Void = { NSWorkspace.shared.open($0) }) {
         self.app = app
         self.settings = app.settings
         self.onOpenSettings = onOpenSettings
         self.onQuit = onQuit
+        self.onOpenLink = onOpenLink
     }
 
     private var snapshot: ProtectionSnapshot { app.powerManager.snapshot }
@@ -501,10 +504,19 @@ struct PopoverView: View {
             footerButton("Settings", symbol: "gearshape") { onOpenSettings(.general) }
             footerButton("Agents", symbol: "cpu") { onOpenSettings(.agents) }
             Spacer()
-            Text("v\(AppInfo.version)")
-                .font(.system(size: 9.5))
-                .foregroundStyle(.tertiary)
-                .padding(.trailing, 4)
+            Button {
+                onOpenLink(AppInfo.authorURL)
+            } label: {
+                Text(String(localized: "Made by Adrián · v\(AppInfo.version)"))
+                    .font(.system(size: 9.5))
+                    .foregroundStyle(.tertiary)
+                    .lineLimit(1)
+                    .padding(.trailing, 4)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help(String(localized: "Open the author’s GitHub profile"))
+            .accessibilityLabel(String(localized: "Made by \(AppInfo.authorName). Open GitHub profile"))
             footerButton("Quit", symbol: "power") { onQuit() }
         }
         .padding(.top, 1)

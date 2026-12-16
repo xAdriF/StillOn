@@ -559,6 +559,16 @@
         }
       }
     },
+    "By": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hecho por"
+          }
+        }
+      }
+    },
     "By Adrián Fernández Murias": {
       "localizations": {
         "es": {
@@ -1112,6 +1122,16 @@
       }
     },
     "General": {},
+    "GitHub profile": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perfil de GitHub"
+          }
+        }
+      }
+    },
     "Helper on disk": {
       "localizations": {
         "es": {
@@ -1623,6 +1643,26 @@
         }
       }
     },
+    "Made by %@. Open GitHub profile": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hecho por %@. Abrir perfil de GitHub"
+          }
+        }
+      }
+    },
+    "Made by Adrián · v%@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hecho por Adrián · v%@"
+          }
+        }
+      }
+    },
     "Manual": {},
     "Manual command": {
       "localizations": {
@@ -2061,6 +2101,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Abrir ajustes de energía"
+          }
+        }
+      }
+    },
+    "Open the author’s GitHub profile": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir el perfil de GitHub del autor"
           }
         }
       }
@@ -2787,6 +2837,16 @@
     },
     "SleepDisabled": {},
     "Smart": {},
+    "Source code": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código fuente"
+          }
+        }
+      }
+    },
     "Start": {
       "localizations": {
         "es": {

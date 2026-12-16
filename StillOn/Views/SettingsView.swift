@@ -286,9 +286,23 @@ struct AboutSettingsView: View {
                 Text("StillOn \(AppInfo.versionDisplay)")
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(.secondary)
-                Text("By Adrián Fernández Murias")
-                    .font(.system(size: 11.5, weight: .regular))
-                    .foregroundStyle(.secondary)
+                HStack(spacing: 4) {
+                    Text("By".stillonLocalized)
+                        .foregroundStyle(.secondary)
+                    Link(AppInfo.authorName, destination: AppInfo.authorURL)
+                        .help(AppInfo.authorURL.absoluteString)
+                }
+                .font(.system(size: 11.5, weight: .regular))
+                HStack(spacing: 8) {
+                    Link(destination: AppInfo.authorURL) {
+                        Label("GitHub profile".stillonLocalized, systemImage: "person.crop.circle")
+                    }
+                    Link(destination: AppInfo.repositoryURL) {
+                        Label("Source code".stillonLocalized, systemImage: "chevron.left.forwardslash.chevron.right")
+                    }
+                }
+                .font(.system(size: 11, weight: .medium))
+                .padding(.top, 2)
                 Text("Built for macOS 14 Sonoma or later, universal for Apple silicon and Intel.")
                     .font(.stillonCaption)
                     .foregroundStyle(.secondary)

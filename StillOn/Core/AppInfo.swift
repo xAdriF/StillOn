@@ -11,6 +11,10 @@ enum AppInfo {
     static let helperPlistName = "com.stillon.helper.plist"
     static let loginItemIdentifier = "com.stillon.StillOn.login"
 
+    static let authorName = "Adrián Fernández Murias"
+    static let authorURL = URL(string: "https://github.com/xAdriF")!
+    static let repositoryURL = URL(string: "https://github.com/xAdriF/StillOn")!
+
     static var version: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0"
     }

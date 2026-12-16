@@ -84,6 +84,10 @@ final class StatusItemController: NSObject {
             onQuit: { [weak self] in
                 self?.closePopover()
                 self?.onQuit?()
+            },
+            onOpenLink: { [weak self] url in
+                self?.closePopover()
+                NSWorkspace.shared.open(url)
             }
         )
         let controller = NSHostingController(rootView: root)
