@@ -20,13 +20,27 @@ First public release.
 - Crash recovery: journaled power changes and a helper lease that restores the
   previous setting after a crash or force-quit.
 - Detection for 13 coding agents plus custom CLI commands, with optional hooks
-  for exact task boundaries.
+  for exact task boundaries. Hooks whose StillOn binary was moved or deleted
+  are repaired automatically at launch, and they prefer the copy installed in
+  /Applications.
+- Arrowless menu bar popover that accepts keyboard input and closes on Escape.
+- A clear banner when a safety limit blocks protection, with the one action
+  that unblocks it.
 - English and Spanish localization.
 - Onboarding, settings, diagnostics, and headless setup commands.
 - Universal build for Apple silicon and Intel.
 - Windows 10/11 app with a system-tray popover, a privileged helper service for
   the lid-close power action, battery/adapter safety limits, and the same 13
-  agent integrations. See [windows/README.md](windows/README.md).
+  agent integrations. The Windows app is maintained in a separate repository.
+
+### Fixed
+
+- Turning protection off after the Mac woke up, or after relaunching with a
+  timer running, now restores the original sleep setting instead of leaving
+  sleep disabled.
+- Desktop apps (Claude, ChatGPT's bundled Codex helpers) are no longer counted
+  as their command-line agents.
+- Agent detection descriptions are localized.
 
 ### Security
 

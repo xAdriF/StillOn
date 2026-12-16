@@ -23,10 +23,9 @@ You will receive a reply as soon as the report has been reviewed. Please allow t
 
 ## Scope
 
-StillOn runs with the user’s normal permissions. On macOS, and only after explicit approval, it installs a privileged helper that can change **one** setting: `pmset disablesleep`. On Windows, it installs a service that can change **one** power setting: the lid-close action. Reports are especially welcome for:
+StillOn runs with the user’s normal permissions. On macOS, and only after explicit approval, it installs a privileged helper that can change **one** setting: `pmset disablesleep`. Reports are especially welcome for:
 
-- Privilege escalation or bypass of the macOS helper or the Windows service.
-- Named-pipe authentication or token handling in the Windows helper.
+- Privilege escalation or bypass of the macOS helper.
 - Command injection through process names, argv, agent hooks, or settings.
 - Path traversal or symlink attacks in hook files, the spool directory, or the recovery journal.
 - XPC authentication or lease bypass.
@@ -38,7 +37,7 @@ StillOn runs with the user’s normal permissions. On macOS, and only after expl
 - macOS itself sleeping when the lid closes without the helper installed. That is documented behavior.
 - Battery drain while protection is intentionally active.
 - Issues that require disabling System Integrity Protection, running as root, or modifying the app bundle.
-- Gatekeeper or SmartScreen warnings for unsigned releases.
+- Gatekeeper warnings for unsigned releases.
 - Social-engineering or physical-access attacks.
 
 ## Design references

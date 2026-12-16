@@ -14,19 +14,6 @@ the app says so instead of showing a green light.
 | Power | AC and battery, with configurable floors and warnings |
 | Appearance | Light, Dark, System; Reduce Transparency compatible |
 | Agents | Claude Code, Codex CLI, Gemini CLI, OpenCode, unlimited custom CLI agents |
-| Windows | Windows 10 22H2 or Windows 11, x64; see [windows/README.md](../windows/README.md) |
-
-## Windows notes
-
-- Idle sleep is blocked with `SetThreadExecutionState`, which is unprivileged.
-- Closed-lid protection changes the active power scheme's lid action and needs
-  administrator approval once. The helper service restores it after a crash,
-  lease timeout, reboot, or uninstall.
-- Modern Standby laptops may still enter connected standby if firmware ignores
-  the lid action. Verify on the target machine.
-- Windows does not expose a reliable physical lid sensor to desktop apps; the UI
-  shows the configured action, not whether the lid is currently closed.
-- The Windows build is unsigned; SmartScreen may ask for confirmation.
 
 ## Closed-lid protection matrix
 

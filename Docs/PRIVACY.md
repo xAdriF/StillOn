@@ -42,22 +42,6 @@ asserts it never reaches disk.
 Preferences live in `~/Library/Preferences/com.stillon.StillOn.plist`.
 The privileged helper keeps one lease file at `/var/run/com.stillon.helper.state`.
 
-On Windows, the equivalent data lives in:
-
-```text
-%LOCALAPPDATA%\StillOn\
-├── settings.json
-├── AgentEvents\      transient hook JSON
-└── State\            startup/plugin diagnostics
-
-%PROGRAMDATA%\StillOn\
-├── helper.token       random named-pipe token
-└── lid-backup.json    original lid action, only while protection is applied
-```
-
-The Windows service is local only. It listens on a named pipe, validates a
-random token, and accepts only `status`, `apply`, `renew`, and `restore`.
-
 ## Deleting everything
 
 ```bash

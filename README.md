@@ -2,9 +2,9 @@
 
 **Close your laptop. Keep your AI working.**
 
-StillOn is a native menu bar / system tray app for **macOS and Windows** that keeps AI coding agents running when you close your laptop’s lid — and restores normal sleep the moment the work is done.
+StillOn is a native menu bar app for **macOS** that keeps AI coding agents running when you close your laptop’s lid — and restores normal sleep the moment the work is done. The Windows version is maintained in a separate repository.
 
-[![Download StillOn](https://img.shields.io/badge/Download-macOS%20%7C%20Windows-2ea44f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/xAdriF/StillOn/releases/latest)
+[![Download StillOn](https://img.shields.io/badge/Download-macOS-2ea44f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/xAdriF/StillOn/releases/latest)
 [![CI](https://github.com/xAdriF/StillOn/actions/workflows/ci.yml/badge.svg)](https://github.com/xAdriF/StillOn/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-blue)
@@ -26,20 +26,14 @@ StillOn is a native menu bar / system tray app for **macOS and Windows** that ke
 2. Open the DMG and drag **StillOn** into **Applications**.
 3. Launch it. On the first run, onboarding explains the two modes and asks for the permissions it needs.
 
-### Windows
+The current releases are **ad-hoc signed**. macOS may block the first launch with “Apple could not verify StillOn”; open **System Settings ▸ Privacy & Security**, click **Open Anyway**, then confirm.
 
-1. Download the latest **StillOn-1.0.0-x64-setup.exe** from [Releases](https://github.com/xAdriF/StillOn/releases/latest).
-2. Run the installer and launch StillOn.
-3. Open **Settings ▸ Power** and choose **Install closed-lid support** once.
-
-The current releases are **ad-hoc signed on macOS and unsigned on Windows**. macOS may block the first launch with “Apple could not verify StillOn”; open **System Settings ▸ Privacy & Security**, click **Open Anyway**, then confirm. Windows SmartScreen may ask for confirmation; choose **More info ▸ Run anyway** only if the file came from this repository.
-
-Requires **macOS 14 Sonoma** or later (Apple silicon or Intel), or **Windows 10 22H2 / Windows 11** (x64).
+Requires **macOS 14 Sonoma** or later (Apple silicon or Intel).
 
 ## What it does
 
 - **Shows the agent that is working right now** — Claude Code, Codex CLI, Gemini CLI, OpenCode, GitHub Copilot CLI, Cursor CLI, Aider, Qwen Code, Amazon Q, Goose, Amp, Crush, Factory Droid, or any custom CLI. Idle and closed agents stay out of the way.
-- **Protects on demand** — one switch blocks idle sleep with a standard IOKit assertion on macOS or `SetThreadExecutionState` on Windows and, when you install the one-time helper, holds the documented closed-lid setting so closing the lid does not suspend the machine.
+- **Protects on demand** — one switch blocks idle sleep with a standard IOKit assertion and, when you install the one-time helper, holds the documented closed-lid setting so closing the lid does not suspend the machine.
 - **Timers** — 15 minutes to 24 hours, or no limit, with a live countdown.
 - **Verifies instead of assuming** — the `Active` state appears only after StillOn reads the power state back from the system. If only idle sleep can be prevented, the app says **Limited Support**, not “Active”.
 - **Restores everything** — every change is journaled before it is applied. Protection is released when the task ends, when the app quits, when the battery reaches your floor, when macOS reports critical thermal pressure, or when the helper notices the app has disappeared.
@@ -52,8 +46,7 @@ Requires **macOS 14 Sonoma** or later (Apple silicon or Intel), or **Windows 10 
 - It does not use private APIs, kernel extensions, or patches to power management.
 - It does not claim closed-lid support on hardware or OS versions where the documented setting is unavailable.
 - It does not read prompts, code, transcripts, or project files. See [Privacy](Docs/PRIVACY.md).
-- It cannot keep a Mac or PC awake with the lid closed **without** administrator approval for the helper. That is an operating-system rule, not an app limitation.
-- It cannot override firmware that ignores the Windows lid-action setting in Modern Standby (see [Windows limitations](windows/README.md#modern-standby)).
+- It cannot keep a Mac awake with the lid closed **without** administrator approval for the helper. That is an operating-system rule, not an app limitation.
 
 ---
 
@@ -67,18 +60,12 @@ Requires **macOS 14 Sonoma** or later (Apple silicon or Intel), or **Windows 10 
 |---|---|
 | <img src="Docs/images/settings-agents.png" width="460" alt="StillOn agent integrations"> | <img src="Docs/images/settings-about.png" width="460" alt="StillOn about and diagnostics"> |
 
-### Windows
-
-| Active | Dark Mode | Power settings |
-|---|---|---|
-| <img src="Docs/images/windows-active-light.png" width="270" alt="StillOn for Windows"> | <img src="Docs/images/windows-active-dark.png" width="270" alt="StillOn for Windows in Dark Mode"> | <img src="Docs/images/windows-settings.png" width="380" alt="StillOn for Windows power settings"> |
-
 ## Requirements
 
-- **macOS 14 Sonoma** or later, or **Windows 10 22H2 / Windows 11**.
+- **macOS 14 Sonoma** or later.
 - A laptop with a battery; desktops simply never had a lid.
 - Administrator approval **once**, only if you want closed-lid protection.
-- Xcode 16+ (macOS) or .NET 8 SDK (Windows) to build from source.
+- Xcode 16+ to build from source.
 
 ## Build from source
 
@@ -102,17 +89,6 @@ Tests:
 ```bash
 xcodebuild -scheme StillOn -destination 'platform=macOS' test
 ```
-
-### Windows
-
-```powershell
-git clone https://github.com/xAdriF/StillOn.git
-cd StillOn
-dotnet test windows/StillOn.Windows.sln -c Release
-powershell -ExecutionPolicy Bypass -File windows/build.ps1 -Runtime win-x64
-```
-
-The Windows build produces a portable ZIP and, when Inno Setup 6 is available, an installer. See [windows/README.md](windows/README.md).
 
 The macOS product is a single `StillOn.app`. Copy it to `/Applications` for normal use. Signing, notarization, and release packaging are covered in [Distribution](Docs/DISTRIBUTION.md).
 
@@ -176,8 +152,7 @@ StillOn/                  native macOS app (SwiftUI + AppKit)
 ├── Resources/        asset catalog + Localizable.xcstrings (ES/EN)
 └── Design/brand/     original artwork (icon, wordmark, menu bar symbol)
 StillOnHelper/        privileged LaunchDaemon (XPC, one allow-listed setting)
-StillOnTests/         62 macOS unit tests
-windows/              Windows app (.NET 8 + Avalonia), helper service, 40 tests
+StillOnTests/         71 macOS unit tests
 ```
 
 The `Active` state is a consequence of verified mechanisms, never an intention. Details in [Architecture](Docs/ARCHITECTURE.md).
@@ -186,17 +161,10 @@ The `Active` state is a consequence of verified mechanisms, never an intention. 
 
 ```bash
 xcodebuild -scheme StillOn -destination 'platform=macOS' test
-# Executed 62 tests, with 0 failures
+# Executed 71 tests, with 0 failures
 ```
 
 Covered: safety policy, agent state resolver, process classification, `pmset` parsing, hook event mapping, `settings.json` merge/uninstall semantics, settings persistence, duration formatting, and capability semantics.
-
-Windows:
-
-```powershell
-dotnet test windows/StillOn.Windows.sln -c Release
-# Passed: 40, Failed: 0
-```
 
 The physical lid-close protocol and the heartbeat verifier live in [Testing](Docs/TESTING.md) and `Tools/`.
 
@@ -223,7 +191,7 @@ Verified by running the app and inspecting the system:
 - The privileged helper was installed and verified end-to-end: `--setup closed-lid` applied `SleepDisabled=1`, confirmed it through `pmset -g`, then restored `0`.
 - Rapid toggling is serialized: a burst of 50+ on/off requests ends in the last requested state with no stuck operation.
 - The hook entry point writes only `{agent, event, session, timestamp}`; a test prompt containing `TOP-SECRET-PROMPT` produced a file that did not contain that string.
-- 62 unit tests pass, stable across repeated runs.
+- 71 unit tests pass, stable across repeated runs.
 - The app quits cleanly, releases its assertion, and restores the sleep setting.
 - Both languages render correctly, including the generated light-on-dark wordmark.
 - The icon and wordmark are processed into the macOS icon grid by `Tools/make_logo_assets.swift`; the menu bar glyph is a monochrome template derived from the same infinity mark.
@@ -233,7 +201,6 @@ Not verifiable in this environment (documented, not simulated):
 - **Physically closing the lid** — the setting and the automation are verified, but only a real lid close proves the whole chain. The reproducible protocol is in [Testing](Docs/TESTING.md).
 - **Notarization / Developer ID signing** — requires an Apple Developer account (the published build is ad-hoc signed).
 - **Intel hardware runtime** — the `x86_64` slice compiles and links, but was not run on an Intel Mac.
-- **Windows hardware** — the Windows app builds, packages, and passes its 40 unit tests; closed-lid behavior must be verified on the target laptop (Modern Standby and firmware vary). See [windows/README.md](windows/README.md).
 
 ## Diagnostics and headless setup
 
@@ -276,8 +243,6 @@ Prints the macOS version, `SleepDisabled`, helper state, journal, lid state, det
 Tools/uninstall.sh /Applications/StillOn.app
 ```
 
-On Windows, use **Settings ▸ Apps ▸ StillOn ▸ Uninstall**. The uninstaller stops the helper, restores the lid action, and removes the service.
-
 This restores normal sleep behaviour, removes the launch daemon and helper binary, deletes preferences and the app. Agent hooks are left in place so you can remove them deliberately from **Settings ▸ Agents**.
 
 ## Contributing
@@ -286,8 +251,6 @@ Bug reports, feature ideas, and pull requests are welcome. Read [CONTRIBUTING.md
 
 ## Documentation
 
-- [Windows app and helper](windows/README.md)
-- [Windows test protocol](windows/TESTING.md)
 - [Technical feasibility](Docs/TECHNICAL_FEASIBILITY.md)
 - [Architecture](Docs/ARCHITECTURE.md)
 - [Compatibility & limitations](Docs/COMPATIBILITY.md)
@@ -296,9 +259,13 @@ Bug reports, feature ideas, and pull requests are welcome. Read [CONTRIBUTING.md
 - [Privacy](Docs/PRIVACY.md)
 - [Distribution, signing & notarization](Docs/DISTRIBUTION.md)
 
+## Author
+
+StillOn was created by **Adrián Fernández Murias**.
+
 ## License
 
-MIT — see [LICENSE](LICENSE). The macOS app has no third-party dependencies and is built on Apple frameworks (SwiftUI, AppKit, IOKit, ServiceManagement, UserNotifications, Security); SF Symbols are used under Apple’s SF Symbols license. The Windows app bundles .NET and Avalonia under their MIT licenses; see [third-party notices](windows/THIRD-PARTY-NOTICES.md).
+MIT — see [LICENSE](LICENSE). The macOS app has no third-party dependencies and is built on Apple frameworks (SwiftUI, AppKit, IOKit, ServiceManagement, UserNotifications, Security); SF Symbols are used under Apple’s SF Symbols license.
 
 StillOn is an independent project and is not affiliated with Anthropic, OpenAI, Google, GitHub, or any agent vendor. Product names are used only to describe compatibility.
 
